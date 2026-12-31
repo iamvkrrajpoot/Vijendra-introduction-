@@ -415,6 +415,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: center top;
       }
 
       .hero-strip {
@@ -1563,10 +1564,13 @@
         /* PUBLIC_DATA_END */
 
         var STORAGE_KEY = 'vijendra_my_identity_public_v2';
+        var IDB_NAME = 'vijendra_my_identity_db_v1';
+        var IDB_STORE = 'portfolio';
+        var IDB_KEY = 'public_data_v2';
         var AUTH_KEY = 'vijendra_my_identity_admin_auth_v2';
         var SESSION_KEY = 'vijendra_my_identity_admin_session_v2';
         var LANG_KEY = 'vijendra_my_identity_lang_v1';
-        var MAX_IMG = 3 * 1024 * 1024;
+        var MAX_IMG = 15 * 1024 * 1024;
         // Pre-configured salted SHA-256 hash (password is never stored in plain text)
         var DEFAULT_ADMIN_AUTH = {
           salt: 'ab5f1df579e4782f5412ba47b7331a1d',
@@ -1678,7 +1682,7 @@
             postPhotoHead: 'नई फ़ोटो पोस्ट करें',
             postCapLbl: 'कैप्शन / शीर्षक',
             postCatLbl: 'श्रेणी',
-            postFileLbl: 'फ़ोटो चुनें (अधिकतम 3 MB)',
+            postFileLbl: 'फ़ोटो चुनें (ऑटो-कम्प्रेस, अधिकतम 15 MB)',
             postBtn: 'फ़ोटो पोस्ट करें',
             postedListHead: 'पोस्ट की गई फ़ोटो',
             noPosts: 'अभी कोई फ़ोटो पोस्ट नहीं है।',
@@ -1700,7 +1704,10 @@
             pwChangedMsg: 'पासवर्ड सफलतापूर्वक बदल गया।',
             lockHead: 'एडमिन लॉक',
             lockBtn: 'लॉक करें (Logout)',
-            imgErr: 'कृपया सही इमेज फ़ाइल चुनें (अधिकतम 3 MB)।',
+            photoUploading: 'फ़ोटो तैयार हो रही है...',
+            photoNote: 'मुख्य फ़ोटो सुरक्षित रूप से सहेजी जाती है। सभी लोगों के लिए GitHub पर स्थायी रखने हेतु Settings से अपडेटेड index.html डाउनलोड कर अपलोड करें।',
+            storageErr: 'फ़ोटो सहेजने में स्टोरेज समस्या आई। कृपया छोटी फ़ोटो चुनें या Settings से फ़ाइल डाउनलोड कर लें।',
+            imgErr: 'कृपया सही इमेज फ़ाइल चुनें (JPG/PNG/WEBP, अधिकतम 15 MB)।',
             emailErr: 'कृपया सही ईमेल पता लिखें।',
             linkErr: 'लिंक https:// या http:// से शुरू होना चाहिए।',
             titleErr: 'कृपया शीर्षक लिखें।'
@@ -1798,7 +1805,7 @@
             postPhotoHead: 'Post a New Photo',
             postCapLbl: 'Caption / Title',
             postCatLbl: 'Category',
-            postFileLbl: 'Choose Photo (max 3 MB)',
+            postFileLbl: 'Choose Photo (auto-compressed, max 15 MB)',
             postBtn: 'Post Photo',
             postedListHead: 'Posted Photos',
             noPosts: 'No photos posted yet.',
@@ -1820,7 +1827,10 @@
             pwChangedMsg: 'Password updated successfully.',
             lockHead: 'Admin Lock',
             lockBtn: 'Lock Panel (Logout)',
-            imgErr: 'Please choose a valid image file (max 3 MB).',
+            photoUploading: 'Optimizing photo...',
+            photoNote: 'Your main photo is auto-compressed and safely stored in this browser. To show it to everyone on GitHub Pages, download and upload index.html from Settings.',
+            storageErr: 'Could not save photo to browser storage. Please try a smaller photo or download index.html from Settings.',
+            imgErr: 'Please choose a valid image file (JPG/PNG/WEBP, max 15 MB).',
             emailErr: 'Please enter a valid email address.',
             linkErr: 'Link must start with https:// or http://.',
             titleErr: 'Please enter a title.'
@@ -1913,6 +1923,7 @@
         function normalizeData(raw) {
           var base = raw || {};
           return {
+            updatedAt: typeof base.updatedAt === 'number' ? base.updatedAt : 0,
             photoDataUrl: isSafeImg(base.photoDataUrl) ? base.photoDataUrl : null,
             education: {
               college: base.education && typeof base.education.college === 'string' ? base.education.college : '',
@@ -1935,6 +1946,52 @@
           };
         }
 
+        function openStateDb(cb) {
+          try {
+            if (!window.indexedDB) { cb(null); return; }
+            var req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (ev) {
+              var db = ev.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = function () { cb(req.result); };
+            req.onerror = function () { cb(null); };
+          } catch (e) { cb(null); }
+        }
+
+        function writeStateToIdb(obj, cb) {
+          openStateDb(function (db) {
+            if (!db) { if (cb) cb(false); return; }
+            try {
+              var tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(obj, IDB_KEY);
+              tx.oncomplete = function () { db.close(); if (cb) cb(true); };
+              tx.onerror = function () { db.close(); if (cb) cb(false); };
+              tx.onabort = function () { db.close(); if (cb) cb(false); };
+            } catch (e) {
+              try { db.close(); } catch (err) {}
+              if (cb) cb(false);
+            }
+          });
+        }
+
+        function readStateFromIdb(cb) {
+          openStateDb(function (db) {
+            if (!db) { cb(null); return; }
+            try {
+              var tx = db.transaction(IDB_STORE, 'readonly');
+              var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+              req.onsuccess = function () { db.close(); cb(req.result || null); };
+              req.onerror = function () { db.close(); cb(null); };
+            } catch (e) {
+              try { db.close(); } catch (err) {}
+              cb(null);
+            }
+          });
+        }
+
         function loadData() {
           try {
             var raw = localStorage.getItem(STORAGE_KEY);
@@ -1943,8 +2000,23 @@
           return normalizeData(EMBEDDED_PUBLIC_DATA);
         }
 
-        function saveData() {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+        function saveData(onDone) {
+          data.updatedAt = Date.now();
+          var lsOk = false;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            lsOk = true;
+          } catch (e) {
+            lsOk = false;
+          }
+          writeStateToIdb(data, function (idbOk) {
+            var ok = lsOk || idbOk;
+            if (!ok && typeof flashMsg === 'function') {
+              flashMsg(COPY[lang].storageErr, 'err');
+            }
+            if (typeof onDone === 'function') onDone(ok);
+          });
+          return lsOk;
         }
 
         var lang = 'hi';
@@ -1979,15 +2051,75 @@
           }
         }
 
-        function readImageFile(file, cb) {
-          if (!file || !file.type.startsWith('image/') || file.size > MAX_IMG) {
+        function compressImageDataUrl(rawUrl, maxDim, targetLen, cb) {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (!w || !h) { cb(null); return; }
+              var scale = Math.min(1, maxDim / Math.max(w, h));
+              var outW = Math.max(1, Math.round(w * scale));
+              var outH = Math.max(1, Math.round(h * scale));
+              var canvas = document.createElement('canvas');
+              canvas.width = outW;
+              canvas.height = outH;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) { cb(null); return; }
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, outW, outH);
+              ctx.drawImage(img, 0, 0, outW, outH);
+
+              var result = canvas.toDataURL('image/jpeg', 0.84);
+              if (result.length > targetLen) {
+                result = canvas.toDataURL('image/jpeg', 0.72);
+              }
+              if (result.length > targetLen) {
+                var smallScale = Math.min(1, 700 / Math.max(outW, outH));
+                canvas.width = Math.max(1, Math.round(outW * smallScale));
+                canvas.height = Math.max(1, Math.round(outH * smallScale));
+                ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                result = canvas.toDataURL('image/jpeg', 0.68);
+              }
+              cb(isSafeImg(result) ? result : null);
+            } catch (e) {
+              cb(null);
+            }
+          };
+          img.onerror = function () { cb(null); };
+          img.src = rawUrl;
+        }
+
+        function readImageFile(file, cb, opts) {
+          var isImageType = file && file.type && file.type.indexOf('image/') === 0;
+          var isImageExt = file && file.name && /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name);
+          if (!file || (!isImageType && !isImageExt) || file.size > MAX_IMG) {
             cb(null, COPY[lang].imgErr);
             return;
           }
+          var maxDim = (opts && opts.maxDim) || 1000;
+          var targetLen = (opts && opts.targetLen) || 380000;
           var r = new FileReader();
           r.onload = function () {
-            if (typeof r.result === 'string' && isSafeImg(r.result)) cb(r.result, null);
-            else cb(null, COPY[lang].imgErr);
+            var rawUrl = r.result;
+            if (typeof rawUrl !== 'string') { cb(null, COPY[lang].imgErr); return; }
+            // Keep small GIFs intact so animation isn't lost
+            if (/^data:image\/gif;base64,/i.test(rawUrl) && rawUrl.length <= 500000) {
+              cb(rawUrl, null);
+              return;
+            }
+            compressImageDataUrl(rawUrl, maxDim, targetLen, function (compressed) {
+              if (compressed && isSafeImg(compressed)) {
+                cb(compressed, null);
+              } else if (isSafeImg(rawUrl) && rawUrl.length <= 1800000) {
+                cb(rawUrl, null);
+              } else {
+                cb(null, COPY[lang].imgErr);
+              }
+            });
           };
           r.onerror = function () {
             cb(null, COPY[lang].imgErr);
@@ -2329,8 +2461,9 @@
           if (adminTab === 'profile') {
             bodyEl.innerHTML = alertHtml +
               '<div class="panel-card"><h4>' + esc(t.profilePhotoHead) + '</h4>' +
-              (data.photoDataUrl ? '<img class="preview-thumb" src="' + esc(data.photoDataUrl) + '" alt="Profile" />' : '') +
+              (data.photoDataUrl ? '<img class="preview-thumb" style="object-position:center top;" src="' + esc(data.photoDataUrl) + '" alt="Profile" />' : '') +
               '<input type="file" accept="image/*" class="form-control" id="admProfilePhoto" style="padding:8px;" />' +
+              '<p class="form-hint" style="margin-top:8px;">' + esc(t.photoNote) + '</p>' +
               (data.photoDataUrl ? '<button type="button" class="btn-danger" id="admRemoveProfilePhoto" style="margin-top:10px;">' + esc(t.removeBtn) + '</button>' : '') +
               '</div>' +
 
@@ -2364,19 +2497,37 @@
               '</form></div>';
 
             document.getElementById('admProfilePhoto').onchange = function (ev) {
-              readImageFile(ev.target.files[0], function (url, err) {
+              var file = ev.target.files && ev.target.files[0];
+              if (!file) return;
+              showToast(t.photoUploading);
+              readImageFile(file, function (url, err) {
+                ev.target.value = '';
                 if (err) { flashMsg(err, 'err'); return; }
-                data.photoDataUrl = url; saveData(); renderPublic(); renderDrawer(); flashMsg(t.savedMsg, 'ok');
-              });
+                data.photoDataUrl = url;
+                saveData(function (ok) {
+                  if (ok) flashMsg(t.savedMsg, 'ok');
+                });
+                renderPublic();
+                renderDrawer();
+              }, { maxDim: 900, targetLen: 320000 });
             };
             var rmP = document.getElementById('admRemoveProfilePhoto');
             if (rmP) rmP.onclick = function () { data.photoDataUrl = null; saveData(); renderPublic(); renderDrawer(); };
 
             document.getElementById('admBizPhoto').onchange = function (ev) {
-              readImageFile(ev.target.files[0], function (url, err) {
+              var file = ev.target.files && ev.target.files[0];
+              if (!file) return;
+              showToast(t.photoUploading);
+              readImageFile(file, function (url, err) {
+                ev.target.value = '';
                 if (err) { flashMsg(err, 'err'); return; }
-                data.business.imageDataUrl = url; saveData(); renderPublic(); renderDrawer(); flashMsg(t.savedMsg, 'ok');
-              });
+                data.business.imageDataUrl = url;
+                saveData(function (ok) {
+                  if (ok) flashMsg(t.savedMsg, 'ok');
+                });
+                renderPublic();
+                renderDrawer();
+              }, { maxDim: 1100, targetLen: 350000 });
             };
             var rmB = document.getElementById('admRemoveBizPhoto');
             if (rmB) rmB.onclick = function () { data.business.imageDataUrl = null; saveData(); renderPublic(); renderDrawer(); };
@@ -2431,10 +2582,13 @@
               '</div>';
 
             document.getElementById('postImgFile').onchange = function (ev) {
-              readImageFile(ev.target.files[0], function (url, err) {
+              var file = ev.target.files && ev.target.files[0];
+              if (!file) return;
+              showToast(t.photoUploading);
+              readImageFile(file, function (url, err) {
                 if (err) { flashMsg(err, 'err'); ev.target.value = ''; pendingPostImg = null; return; }
                 pendingPostImg = url;
-              });
+              }, { maxDim: 1100, targetLen: 320000 });
             };
 
             document.getElementById('admPhotoPostForm').onsubmit = function (ev) {
@@ -2492,10 +2646,13 @@
               document.getElementById('admCatEd').classList.remove('active');
             };
             document.getElementById('admProjImg').onchange = function (ev) {
-              readImageFile(ev.target.files[0], function (url, err) {
+              var file = ev.target.files && ev.target.files[0];
+              if (!file) return;
+              showToast(t.photoUploading);
+              readImageFile(file, function (url, err) {
                 if (err) { flashMsg(err, 'err'); ev.target.value = ''; projImg = ''; return; }
                 projImg = url;
-              });
+              }, { maxDim: 1100, targetLen: 320000 });
             };
             document.getElementById('admProjForm').onsubmit = function (ev) {
               ev.preventDefault();
@@ -2682,6 +2839,29 @@
 
         renderPublic();
         initSmoothScrollEffects();
+
+        // Restore saved photos/state from IndexedDB if localStorage was full or cleared
+        readStateFromIdb(function (saved) {
+          if (!saved || typeof saved !== 'object') return;
+          var normalized = normalizeData(saved);
+          var idbIsNewer = normalized.updatedAt > (data.updatedAt || 0);
+          var idbIsSameOrNewer = normalized.updatedAt >= (data.updatedAt || 0);
+          var idbHasMissingProfilePhoto = idbIsSameOrNewer && !data.photoDataUrl && !!normalized.photoDataUrl;
+          var idbHasMissingBizPhoto = idbIsSameOrNewer && !data.business.imageDataUrl && !!normalized.business.imageDataUrl;
+          if (idbIsNewer || idbHasMissingProfilePhoto || idbHasMissingBizPhoto) {
+            if (idbIsNewer) {
+              data = normalized;
+            } else {
+              if (idbHasMissingProfilePhoto) data.photoDataUrl = normalized.photoDataUrl;
+              if (idbHasMissingBizPhoto) data.business.imageDataUrl = normalized.business.imageDataUrl;
+            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+            renderPublic();
+            if (document.getElementById('adminDrawerBackdrop').classList.contains('open')) {
+              renderDrawer();
+            }
+          }
+        });
       })();
     </script>
   </body>
