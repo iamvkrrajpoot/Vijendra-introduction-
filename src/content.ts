@@ -166,7 +166,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
       closeMenu: 'मेनू बंद करें',
     },
     hero: {
-      kicker: 'Student · LPS Aonla',
+      kicker: 'Student',
       name: 'Vijendra',
       subtitle: 'My Identity',
       tagline:
@@ -184,7 +184,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
     about: {
       index: '01',
       title: 'मेरे बारे में',
-      lead: 'मैं Vijendra हूँ — LPS Aonla में एक student।',
+      lead: 'मैं Vijendra हूँ — एक student।',
       paragraph:
         'यह वेबसाइट मेरी पहचान और मेरी असली skills को साफ़ व ईमानदार रूप में दिखाने के लिए बनाई गई है। मेरा ध्यान Computer, Editing, Website Development और Business को गहराई से सीखने और सही काम करने पर है, ताकि मुझे अपनी योग्यता के आधार पर अच्छी private job और काम के अवसर मिल सकें।',
       labels: {
@@ -196,7 +196,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
       values: {
         name: 'Vijendra',
         role: 'Student',
-        college: 'LPS Aonla',
+        college: '',
         goal: 'अच्छी Private Job',
       },
     },
@@ -204,7 +204,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
       index: '02',
       title: 'शिक्षा',
       institutionLabel: 'कॉलेज / संस्थान',
-      institutionName: 'LPS Aonla',
+      institutionName: '',
       courseLabel: 'कोर्स / कक्षा',
       yearLabel: 'सत्र / वर्ष',
       notesLabel: 'अन्य जानकारी',
@@ -345,7 +345,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
       closeMenu: 'Close menu',
     },
     hero: {
-      kicker: 'Student · LPS Aonla',
+      kicker: 'Student',
       name: 'Vijendra',
       subtitle: 'My Identity',
       tagline:
@@ -363,7 +363,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
     about: {
       index: '01',
       title: 'About Me',
-      lead: 'I am Vijendra — a student at LPS Aonla.',
+      lead: 'I am Vijendra — a student.',
       paragraph:
         'This portfolio presents my identity and real skills in a clear, honest way. I am focused on improving in Computer, Editing, Website Development, and Business so I can earn a good private job and meaningful work opportunities on the strength of my own abilities.',
       labels: {
@@ -375,7 +375,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
       values: {
         name: 'Vijendra',
         role: 'Student',
-        college: 'LPS Aonla',
+        college: '',
         goal: 'Good Private Job',
       },
     },
@@ -383,7 +383,7 @@ export const CONTENT: Record<Language, BilingualContent> = {
       index: '02',
       title: 'Education',
       institutionLabel: 'College / Institution',
-      institutionName: 'LPS Aonla',
+      institutionName: '',
       courseLabel: 'Course / Class',
       yearLabel: 'Session / Year',
       notesLabel: 'Additional Details',

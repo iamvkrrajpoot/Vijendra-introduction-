@@ -382,7 +382,7 @@ export function buildSingleFileHtml(data: PortfolioData, initialLang: Language):
   <footer>
     <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <span>© 2026 Vijendra · VIJENDRA MY IDENTITY</span>
-      <span>Student · LPS Aonla</span>
+      <span>Student</span>
     </div>
   </footer>
 
@@ -460,7 +460,7 @@ export function buildSingleFileHtml(data: PortfolioData, initialLang: Language):
       hi: {
         langBtn: 'English',
         nav: [['#about','परिचय'],['#education','शिक्षा'],['#skills','कौशल'],['#work','काम'],['#dream','सपना']],
-        kicker: 'Student · LPS Aonla',
+        kicker: 'Student',
         tagline: 'Computer, Editing, Website Development और Business की skills के दम पर एक अच्छी private job और नए काम के अवसरों की ओर।',
         cta: 'Contact Me',
         secondary: 'मेरा काम देखें',
@@ -470,9 +470,9 @@ export function buildSingleFileHtml(data: PortfolioData, initialLang: Language):
         changePhoto: 'बदलें',
         removePhoto: 'हटाएँ',
         aboutTitle: 'मेरे बारे में',
-        aboutLead: 'मैं Vijendra हूँ — LPS Aonla में एक student।',
+        aboutLead: 'मैं Vijendra हूँ — एक student।',
         aboutBody: 'यह वेबसाइट मेरी पहचान और मेरी असली skills को साफ़ व ईमानदार रूप में दिखाने के लिए बनाई गई है।',
-        aboutRows: [['नाम','Vijendra'],['परिचय','Student'],['कॉलेज','LPS Aonla'],['लक्ष्य','अच्छी Private Job']],
+        aboutRows: [['नाम','Vijendra'],['परिचय','Student'],['कॉलेज','खाली स्थान — बाद में जोड़ें'],['लक्ष्य','अच्छी Private Job']],
         eduTitle: 'शिक्षा',
         eduEdit: 'जानकारी अपडेट करें',
         eduLabels: { college:'कॉलेज / संस्थान', course:'कोर्स / कक्षा', year:'सत्र / वर्ष', notes:'अन्य जानकारी' },
@@ -505,7 +505,7 @@ export function buildSingleFileHtml(data: PortfolioData, initialLang: Language):
       en: {
         langBtn: 'हिन्दी',
         nav: [['#about','About'],['#education','Education'],['#skills','Skills'],['#work','My Work'],['#dream','Dream']],
-        kicker: 'Student · LPS Aonla',
+        kicker: 'Student',
         tagline: 'Building practical skills in Computer, Editing, Website Development, and Business to earn a good private job.',
         cta: 'Contact Me',
         secondary: 'View My Work',
@@ -515,9 +515,9 @@ export function buildSingleFileHtml(data: PortfolioData, initialLang: Language):
         changePhoto: 'Change',
         removePhoto: 'Remove',
         aboutTitle: 'About Me',
-        aboutLead: 'I am Vijendra — a student at LPS Aonla.',
+        aboutLead: 'I am Vijendra — a student.',
         aboutBody: 'This portfolio presents my identity and real skills in a clear, honest way.',
-        aboutRows: [['Name','Vijendra'],['Introduction','Student'],['College','LPS Aonla'],['Goal','Good Private Job']],
+        aboutRows: [['Name','Vijendra'],['Introduction','Student'],['College','Empty slot — add later'],['Goal','Good Private Job']],
         eduTitle: 'Education',
         eduEdit: 'Edit Details',
         eduLabels: { college:'College / Institution', course:'Course / Class', year:'Session / Year', notes:'Additional Details' },
@@ -591,7 +591,7 @@ export function buildSingleFileHtml(data: PortfolioData, initialLang: Language):
       document.getElementById('eduEditBtn').textContent = t.eduEdit;
       const e = state.education || { course:'', year:'', notes:'' };
       document.getElementById('eduList').innerHTML = [
-        [t.eduLabels.college, 'LPS Aonla'],
+        [t.eduLabels.college, e.college || ''],
         [t.eduLabels.course, e.course],
         [t.eduLabels.year, e.year],
         [t.eduLabels.notes, e.notes]

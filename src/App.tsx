@@ -253,8 +253,8 @@ export default function App() {
                     }`}
                   >
                     <span className="text-[#1E40AF] font-medium shrink-0">{row.label}</span>
-                    <span className="font-bold text-[#0B1F3A] text-right">
-                      {row.value}
+                    <span className={`text-right ${row.value ? 'font-bold text-[#0B1F3A]' : 'italic text-[#64748B]'}`}>
+                      {row.value || t.education.emptyValue}
                     </span>
                   </div>
                 ))}
@@ -295,8 +295,8 @@ export default function App() {
                   <p className="text-xs font-semibold text-[#1D4ED8]">
                     {t.education.institutionLabel}
                   </p>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B1F3A] mt-0.5">
-                    {t.education.institutionName}
+                  <h3 className={`font-display text-xl sm:text-2xl font-bold mt-0.5 ${t.education.institutionName ? 'text-[#0B1F3A]' : 'text-[#64748B] italic'}`}>
+                    {t.education.institutionName || t.education.emptyValue}
                   </h3>
                 </div>
               </div>
