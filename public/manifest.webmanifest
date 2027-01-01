@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "VK STUDY ZONE",
+  "short_name": "VK Study",
+  "description": "Botany, Zoology, Chemistry, English और Notes का आधुनिक स्टडी डैशबोर्ड — Vijendra।",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#06091a",
+  "theme_color": "#0b1028",
+  "prefer_related_applications": false,
+  "categories": ["education", "books", "productivity"],
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

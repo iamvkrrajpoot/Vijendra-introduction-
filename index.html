@@ -15,6 +15,29 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b1028" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VK Study" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script>
+      window.__vkInstallPrompt = null;
+      window.__vkAppInstalled = false;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__vkInstallPrompt = e;
+        window.dispatchEvent(new CustomEvent('vk-pwa-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__vkInstallPrompt = null;
+        window.__vkAppInstalled = true;
+        window.dispatchEvent(new CustomEvent('vk-pwa-installed'));
+      });
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1636,6 +1659,242 @@
 
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+      /* PWA Install Button, Smart Guide Modal & Offline Banner */
+      .btn-install-app {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 48px;
+        padding: 0 22px;
+        border-radius: 10px;
+        border: 1px solid rgba(56, 189, 248, 0.52);
+        background: linear-gradient(135deg, rgba(14, 116, 144, 0.36) 0%, rgba(109, 40, 217, 0.42) 100%);
+        color: #f0f9ff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 10px 26px rgba(14, 116, 144, 0.24);
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .btn-install-app:hover {
+        border-color: rgba(125, 211, 252, 0.9);
+        background: linear-gradient(135deg, rgba(14, 116, 144, 0.55) 0%, rgba(124, 58, 237, 0.56) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 34px rgba(56, 189, 248, 0.32);
+      }
+
+      .btn-install-app.ready {
+        border-color: rgba(110, 231, 183, 0.72);
+        background: linear-gradient(135deg, rgba(5, 150, 105, 0.44) 0%, rgba(79, 70, 229, 0.5) 100%);
+        box-shadow: 0 12px 30px rgba(16, 185, 129, 0.28);
+      }
+
+      .btn-install-app:active { transform: scale(0.98); }
+      .btn-install-app[hidden], .btn-footer-install[hidden], .mobile-install-btn[hidden] { display: none !important; }
+
+      .btn-footer-install {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        background: rgba(14, 116, 144, 0.24);
+        color: #bae6fd;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .btn-footer-install:hover {
+        background: rgba(14, 116, 144, 0.42);
+        border-color: rgba(125, 211, 252, 0.78);
+        color: #f0f9ff;
+      }
+
+      .mobile-install-btn {
+        width: 100%;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        border-radius: 10px;
+        border: 1px solid rgba(56, 189, 248, 0.48);
+        background: linear-gradient(135deg, rgba(14, 116, 144, 0.34), rgba(109, 40, 217, 0.38));
+        color: #f0f9ff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .install-preview {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--hairline-strong);
+        background: linear-gradient(135deg, rgba(17, 24, 58, 0.94), rgba(76, 29, 149, 0.38));
+      }
+
+      .install-preview img {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        flex-shrink: 0;
+        box-shadow: 0 8px 22px rgba(99, 102, 241, 0.36);
+      }
+
+      .install-preview-title { font-size: 16px; font-weight: 700; color: var(--white); }
+      .install-preview-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; line-height: 1.45; }
+
+      .install-direct-box {
+        padding: 14px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(52, 211, 153, 0.48);
+        background: rgba(6, 78, 59, 0.28);
+        display: grid;
+        gap: 10px;
+      }
+
+      .install-direct-box p { font-size: 13.5px; line-height: 1.5; color: #d1fae5; margin: 0; }
+
+      .install-warn-box {
+        padding: 14px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        background: rgba(120, 53, 15, 0.28);
+        display: grid;
+        gap: 10px;
+      }
+
+      .install-warn-title { font-size: 13.5px; font-weight: 700; color: #fde68a; }
+      .install-warn-text { font-size: 13px; line-height: 1.55; color: #fef3c7; margin: 0; }
+      .install-warn-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .install-btn-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.1);
+        color: #f8fafc;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .install-btn-sm:hover { background: rgba(255, 255, 255, 0.18); }
+      .install-btn-sm.primary {
+        border-color: rgba(110, 231, 183, 0.55);
+        background: linear-gradient(135deg, #059669, #4f46e5);
+        color: #ffffff;
+      }
+
+      .install-note { font-size: 13.5px; line-height: 1.6; color: #cbd5e1; margin: 0 0 12px; }
+
+      .install-guide-card {
+        padding: 13px 15px;
+        border-radius: 12px;
+        border: 1px solid var(--hairline);
+        background: rgba(9, 14, 38, 0.72);
+        margin-bottom: 10px;
+      }
+
+      .install-guide-card.recommended {
+        border-color: rgba(56, 189, 248, 0.55);
+        background: linear-gradient(135deg, rgba(14, 116, 144, 0.16), rgba(9, 14, 38, 0.88));
+      }
+
+      .install-guide-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-bottom: 9px;
+      }
+
+      .install-steps {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .install-steps li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #e2e8f0;
+      }
+
+      .install-step-num {
+        width: 21px;
+        height: 21px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(139, 92, 246, 0.34);
+        border: 1px solid rgba(196, 181, 253, 0.4);
+        color: #ede9fe;
+        font-size: 11.5px;
+        font-weight: 700;
+        margin-top: 1px;
+      }
+
+      .install-guide-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+        justify-content: flex-end;
+      }
+
+      .offline-banner {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 16px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 96;
+        background: rgba(120, 53, 15, 0.94);
+        border-bottom: 1px solid rgba(251, 191, 36, 0.42);
+        color: #fef3c7;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .offline-banner.show { display: flex; }
+
       /* Responsive */
       @media (min-width: 640px) {
         .container { padding: 0 24px; }
@@ -1749,6 +2008,14 @@
                     <path d="m12 5 7 7-7 7"></path>
                   </svg>
                 </a>
+                <button type="button" class="btn-install-app" id="heroInstallBtn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span id="heroInstallText">App Download करें</span>
+                </button>
                 <a href="#contact" class="btn-gold" id="heroCta">Contact Me</a>
                 <a href="#work" class="hero-link">
                   <span id="heroSecondary"></span>
@@ -1922,6 +2189,14 @@
       <div class="container footer-inner">
         <p>© 2026 VK STUDY ZONE · Vijendra</p>
         <div class="footer-btns">
+          <button type="button" class="btn-footer-install" id="footerInstallBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="footerInstallText">App Download करें</span>
+          </button>
           <button type="button" class="btn-footer-outline" id="footerAdminBtn">Admin Panel</button>
         </div>
       </div>
@@ -1981,6 +2256,30 @@
         </div>
         <div class="modal-body" id="guestPostBody"></div>
       </div>
+    </div>
+
+    <!-- Install App / Add to Home Screen Guide Modal -->
+    <div class="modal-backdrop" id="installAppModal" role="dialog" aria-modal="true" aria-labelledby="installAppTitle">
+      <div class="modal-box" style="max-width: 490px;">
+        <div class="modal-head">
+          <h3 id="installAppTitle"></h3>
+          <button type="button" class="btn-outline" style="height:34px;padding:0 10px;" id="closeInstallAppBtn" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body" id="installAppBody"></div>
+      </div>
+    </div>
+
+    <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+      <span id="offlineBannerText"></span>
     </div>
 
     <script>
@@ -2212,7 +2511,38 @@
             imgErr: 'कृपया सही इमेज फ़ाइल चुनें (JPG/PNG/WEBP, अधिकतम 15 MB)।',
             emailErr: 'कृपया सही ईमेल पता लिखें।',
             linkErr: 'लिंक https:// या http:// से शुरू होना चाहिए।',
-            titleErr: 'कृपया शीर्षक लिखें।'
+            titleErr: 'कृपया शीर्षक लिखें।',
+            installAppBtn: 'App Download करें',
+            installModalTitle: 'VK STUDY ZONE ऐप install करें',
+            installIntro: 'इसे अपने फोन की Home Screen पर जोड़ें ताकि यह असली ऐप की तरह फुल-स्क्रीन और तेज़ खुले।',
+            installDirectReadyMsg: 'आपका ब्राउज़र सीधे install के लिए तैयार है। नीचे बटन दबाएँ और "Install" चुनें।',
+            installDirectNowBtn: 'अभी Install करें (1-Tap)',
+            installInAppTitle: 'सीधे install के लिए Chrome या Safari में खोलें',
+            installInAppText: 'यह पेज अभी WhatsApp/Instagram या preview फ्रेम के अंदर खुला है, जहाँ ब्राउज़र install को रोकते हैं। नीचे लिंक कॉपी करके Chrome या Safari में खोलें।',
+            installCopyLinkBtn: 'लिंक कॉपी करें',
+            installLinkCopiedMsg: 'लिंक कॉपी हो गया! अब Chrome या Safari में पेस्ट करके खोलें।',
+            installOpenChromeBtn: 'Chrome में खोलें',
+            installAndroidTitle: 'Android (Chrome) में आसान steps',
+            installAndroidSteps: [
+              'ऊपर दाईं ओर 3 बिंदु (⋮) मेनू पर टैप करें।',
+              '"Install app" या "Add to Home screen" चुनें।',
+              '"Install" दबाएँ — VK Study आइकन फोन में आ जाएगा।'
+            ],
+            installIosTitle: 'iPhone / iPad (Safari) में आसान steps',
+            installIosSteps: [
+              'नीचे Safari बार में Share आइकन (↑) पर टैप करें।',
+              'नीचे स्क्रॉल करके "Add to Home Screen" चुनें।',
+              'ऊपर दाईं ओर "Add" पर टैप करें।'
+            ],
+            installDesktopTitle: 'कंप्यूटर / लैपटॉप (Chrome या Edge)',
+            installDesktopSteps: [
+              'Address bar के दाईं ओर Install आइकन (⊕) पर क्लिक करें।',
+              'या मेनू (⋮) → "Install VK STUDY ZONE" चुनें।'
+            ],
+            installAlreadyMsg: 'VK STUDY ZONE ऐप पहले से आपके फोन पर install है!',
+            installSuccessMsg: 'VK STUDY ZONE ऐप सफलतापूर्वक install हो गया!',
+            installCloseBtn: 'ठीक है',
+            offlineBanner: 'आप अभी ऑफलाइन हैं — सेव किया हुआ पेज दिख रहा है।'
           },
           en: {
             langBtn: 'हिन्दी',
@@ -2395,7 +2725,38 @@
             imgErr: 'Please choose a valid image file (JPG/PNG/WEBP, max 15 MB).',
             emailErr: 'Please enter a valid email address.',
             linkErr: 'Link must start with https:// or http://.',
-            titleErr: 'Please enter a title.'
+            titleErr: 'Please enter a title.',
+            installAppBtn: 'Download App',
+            installModalTitle: 'Install VK STUDY ZONE App',
+            installIntro: 'Add VK STUDY ZONE to your Home Screen so it launches full-screen like a native app.',
+            installDirectReadyMsg: 'Your browser is ready for instant install. Tap below and confirm "Install".',
+            installDirectNowBtn: 'Install Now (1-Tap)',
+            installInAppTitle: 'Open in Chrome or Safari to install',
+            installInAppText: 'This page is currently inside a preview frame or in-app browser (WhatsApp/Instagram), which blocks app installs. Copy the link below and open it in Chrome or Safari.',
+            installCopyLinkBtn: 'Copy Link',
+            installLinkCopiedMsg: 'Link copied! Paste and open it in Chrome or Safari.',
+            installOpenChromeBtn: 'Open in Chrome',
+            installAndroidTitle: 'Android (Chrome) — Easy Steps',
+            installAndroidSteps: [
+              'Tap the 3-dot menu (⋮) in the top-right corner.',
+              'Tap "Install app" or "Add to Home screen".',
+              'Confirm "Install" — the VK Study icon appears on your phone.'
+            ],
+            installIosTitle: 'iPhone / iPad (Safari) — Easy Steps',
+            installIosSteps: [
+              'Tap the Share icon (↑) in the bottom Safari bar.',
+              'Scroll down and choose "Add to Home Screen".',
+              'Tap "Add" in the top-right corner.'
+            ],
+            installDesktopTitle: 'Desktop (Chrome or Edge)',
+            installDesktopSteps: [
+              'Click the Install icon (⊕) on the right side of the address bar.',
+              'Or open the menu (⋮) → "Install VK STUDY ZONE".'
+            ],
+            installAlreadyMsg: 'VK STUDY ZONE is already installed on your device!',
+            installSuccessMsg: 'VK STUDY ZONE app installed successfully!',
+            installCloseBtn: 'Got it',
+            offlineBanner: 'You are currently offline — showing saved content.'
           }
         };
 
@@ -2743,6 +3104,9 @@
           document.documentElement.lang = lang;
           setText('langToggleText', t.langBtn);
           setText('footerAdminBtn', t.adminBtn + ' Panel');
+          setText('heroInstallText', t.installAppBtn);
+          setText('footerInstallText', t.installAppBtn);
+          setText('offlineBannerText', t.offlineBanner);
           setText('publicPostBtn', t.fbPostBtn);
           setText('heroStudyText', t.heroStudyText);
           setText('heroSubtitle', t.heroSubBrand);
@@ -2759,7 +3123,11 @@
           var mobNav = document.getElementById('mobileNav');
           mobNav.innerHTML = t.nav.concat([['#education', t.eduTitle], ['#business', t.bizTitle], ['#contact', t.contactNav]]).map(function (n) {
             return '<a href="' + n[0] + '">' + esc(n[1]) + '</a>';
-          }).join('');
+          }).join('') +
+            '<button type="button" class="mobile-install-btn" id="mobileInstallBtn"' + (window.__vkAppInstalled ? ' hidden' : '') + '>' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
+              '<span>' + esc(t.installAppBtn) + '</span>' +
+            '</button>';
           mobNav.querySelectorAll('a').forEach(function (a) {
             a.onclick = function () {
               menuOpen = false;
@@ -2767,6 +3135,15 @@
               document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', 'false');
             };
           });
+          var mobInst = document.getElementById('mobileInstallBtn');
+          if (mobInst) {
+            mobInst.onclick = function () {
+              menuOpen = false;
+              mobNav.classList.remove('open');
+              document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', 'false');
+              if (typeof window.__vkOpenInstall === 'function') window.__vkOpenInstall();
+            };
+          }
 
           var collegeVal = data.education.college || '';
           setText('heroKicker', collegeVal ? (t.kicker + ' · ' + collegeVal) : t.kicker);
@@ -3997,12 +4374,20 @@
           if (ev.target === this) this.classList.remove('open');
         };
 
+        document.getElementById('closeInstallAppBtn').onclick = function () {
+          document.getElementById('installAppModal').classList.remove('open');
+        };
+        document.getElementById('installAppModal').onclick = function (ev) {
+          if (ev.target === this) this.classList.remove('open');
+        };
+
         window.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
             closeAdmin();
             document.getElementById('detailModal').classList.remove('open');
             document.getElementById('guestLoginModal').classList.remove('open');
             document.getElementById('guestPostModal').classList.remove('open');
+            document.getElementById('installAppModal').classList.remove('open');
             pendingOpenGuestPost = false;
             pendingPostCategory = '';
           }
@@ -4345,6 +4730,218 @@
 
         renderPublic();
         initSmoothScrollEffects();
+
+        // Smart PWA Install Prompt, In-App/Iframe Detection, Add to Home Screen Guide & Scoped Service Worker
+        (function initPwa() {
+          var heroBtn = document.getElementById('heroInstallBtn');
+          var footerBtn = document.getElementById('footerInstallBtn');
+          var modal = document.getElementById('installAppModal');
+          var modalTitle = document.getElementById('installAppTitle');
+          var modalBody = document.getElementById('installAppBody');
+          var offlineBanner = document.getElementById('offlineBanner');
+
+          function isStandalone() {
+            return (
+              window.__vkAppInstalled === true ||
+              (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+              window.navigator.standalone === true
+            );
+          }
+
+          function isInIframe() {
+            try { return window.self !== window.top; } catch (e) { return true; }
+          }
+
+          function detectPlatform() {
+            var ua = navigator.userAgent || '';
+            var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            var isAndroid = /Android/i.test(ua);
+            var isInApp = /FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|Snapchat|\bwv\b/i.test(ua);
+            return {
+              os: isIos ? 'ios' : (isAndroid ? 'android' : 'desktop'),
+              isInApp: isInApp,
+              isIframe: isInIframe()
+            };
+          }
+
+          function syncInstallButtons() {
+            var installed = isStandalone();
+            var hasPrompt = !!window.__vkInstallPrompt;
+            var mobBtn = document.getElementById('mobileInstallBtn');
+            if (heroBtn) {
+              heroBtn.hidden = installed;
+              heroBtn.classList.toggle('ready', hasPrompt && !installed);
+            }
+            if (footerBtn) footerBtn.hidden = installed;
+            if (mobBtn) mobBtn.hidden = installed;
+          }
+
+          function buildStepsCard(title, steps, recommended, iconSvg) {
+            return (
+              '<div class="install-guide-card' + (recommended ? ' recommended' : '') + '">' +
+                '<div class="install-guide-head">' + iconSvg + '<span>' + esc(title) + '</span></div>' +
+                '<ol class="install-steps">' +
+                  steps.map(function (step, idx) {
+                    return '<li><span class="install-step-num">' + (idx + 1) + '</span><span>' + esc(step) + '</span></li>';
+                  }).join('') +
+                '</ol>' +
+              '</div>'
+            );
+          }
+
+          function buildChromeIntentUrl() {
+            if (location.protocol !== 'https:' && location.protocol !== 'http:') return '';
+            var scheme = location.protocol.replace(':', '');
+            return 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+          }
+
+          function openInstallGuide() {
+            var t = COPY[lang];
+            if (isStandalone()) {
+              showToast(t.installAlreadyMsg);
+              return;
+            }
+            var env = detectPlatform();
+            var hasPrompt = !!window.__vkInstallPrompt;
+            var phoneSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>';
+            var shareSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>';
+            var deskSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>';
+
+            var directBox = hasPrompt
+              ? '<div class="install-direct-box">' +
+                  '<p>' + esc(t.installDirectReadyMsg) + '</p>' +
+                  '<button type="button" class="install-btn-sm primary" id="modalDirectInstallBtn">' + esc(t.installDirectNowBtn) + '</button>' +
+                '</div>'
+              : '';
+
+            var chromeIntent = (env.os === 'android' && env.isInApp) ? buildChromeIntentUrl() : '';
+            var warnBox = (!hasPrompt && (env.isInApp || env.isIframe))
+              ? '<div class="install-warn-box">' +
+                  '<div class="install-warn-title">' + esc(t.installInAppTitle) + '</div>' +
+                  '<p class="install-warn-text">' + esc(t.installInAppText) + '</p>' +
+                  '<div class="install-warn-actions">' +
+                    '<button type="button" class="install-btn-sm" id="modalCopyAppUrlBtn">' + esc(t.installCopyLinkBtn) + '</button>' +
+                    (chromeIntent ? '<a class="install-btn-sm primary" href="' + esc(chromeIntent) + '">' + esc(t.installOpenChromeBtn) + ' ↗</a>' : '') +
+                  '</div>' +
+                '</div>'
+              : '';
+
+            var cards = [
+              { id: 'android', html: buildStepsCard(t.installAndroidTitle, t.installAndroidSteps, env.os === 'android', phoneSvg) },
+              { id: 'ios', html: buildStepsCard(t.installIosTitle, t.installIosSteps, env.os === 'ios', shareSvg) },
+              { id: 'desktop', html: buildStepsCard(t.installDesktopTitle, t.installDesktopSteps, env.os === 'desktop', deskSvg) }
+            ];
+            cards.sort(function (a, b) {
+              return (a.id === env.os ? -1 : 0) - (b.id === env.os ? -1 : 0);
+            });
+
+            modalTitle.textContent = t.installModalTitle;
+            modalBody.innerHTML =
+              '<div class="install-preview">' +
+                '<img src="./pwa-192x192.png" alt="VK STUDY ZONE" width="58" height="58" />' +
+                '<div>' +
+                  '<div class="install-preview-title">VK STUDY ZONE</div>' +
+                  '<div class="install-preview-sub">Botany · Zoology · Chemistry · English · Notes</div>' +
+                '</div>' +
+              '</div>' +
+              directBox +
+              warnBox +
+              '<p class="install-note">' + esc(t.installIntro) + '</p>' +
+              cards.map(function (c) { return c.html; }).join('') +
+              '<div class="install-guide-actions">' +
+                '<button type="button" class="btn-outline" style="height:40px;padding:0 18px;" id="modalInstallDoneBtn">' + esc(t.installCloseBtn) + '</button>' +
+              '</div>';
+
+            var directBtn = document.getElementById('modalDirectInstallBtn');
+            if (directBtn) directBtn.onclick = function () { triggerInstall(true); };
+
+            var copyBtn = document.getElementById('modalCopyAppUrlBtn');
+            if (copyBtn) {
+              copyBtn.onclick = function () {
+                copyTextSafely(location.href, function (ok) {
+                  showToast(ok ? t.installLinkCopiedMsg : t.fbCopyFail);
+                });
+              };
+            }
+
+            var doneBtn = document.getElementById('modalInstallDoneBtn');
+            if (doneBtn) doneBtn.onclick = function () { modal.classList.remove('open'); };
+
+            modal.classList.add('open');
+          }
+
+          function triggerInstall(fromModal) {
+            var t = COPY[lang];
+            if (isStandalone()) {
+              showToast(t.installAlreadyMsg);
+              return;
+            }
+            var promptEvent = window.__vkInstallPrompt;
+            if (promptEvent) {
+              window.__vkInstallPrompt = null;
+              syncInstallButtons();
+              try {
+                promptEvent.prompt();
+                Promise.resolve(promptEvent.userChoice).then(function (result) {
+                  if (result && result.outcome === 'accepted') {
+                    modal.classList.remove('open');
+                    syncInstallButtons();
+                  } else if (!fromModal) {
+                    openInstallGuide();
+                  }
+                }).catch(function () {
+                  openInstallGuide();
+                });
+              } catch (e) {
+                openInstallGuide();
+              }
+            } else {
+              openInstallGuide();
+            }
+          }
+
+          window.__vkOpenInstall = function () { triggerInstall(false); };
+          if (heroBtn) heroBtn.onclick = function () { triggerInstall(false); };
+          if (footerBtn) footerBtn.onclick = function () { triggerInstall(false); };
+
+          window.addEventListener('vk-pwa-ready', function () {
+            syncInstallButtons();
+            if (modal && modal.classList.contains('open')) openInstallGuide();
+          });
+
+          window.addEventListener('vk-pwa-installed', function () {
+            modal.classList.remove('open');
+            syncInstallButtons();
+            showToast(COPY[lang].installSuccessMsg);
+          });
+
+          if (window.matchMedia) {
+            var mq = window.matchMedia('(display-mode: standalone)');
+            if (mq.addEventListener) mq.addEventListener('change', syncInstallButtons);
+          }
+
+          function syncOffline() {
+            if (!offlineBanner) return;
+            offlineBanner.classList.toggle('show', navigator.onLine === false);
+          }
+          window.addEventListener('online', syncOffline);
+          window.addEventListener('offline', syncOffline);
+
+          syncInstallButtons();
+          syncOffline();
+
+          function registerSw() {
+            if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+            try {
+              navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+            } catch (e) {}
+          }
+          if (document.readyState === 'complete') {
+            registerSw();
+          } else {
+            window.addEventListener('load', registerSw);
+          }
+        })();
 
         // Restore saved photos/state from IndexedDB if localStorage was full or cleared
         readStateFromIdb(function (saved) {
