@@ -20,6 +20,9 @@
       "projects": {
         ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
       },
+      "studyNotes": {
+        ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+      },
       "photoPosts": {
         "$postId": {
           ".write": "auth != null && ((!data.exists() && newData.child('postedByUid').val() === auth.uid) || data.child('postedByUid').val() === auth.uid || root.child('public_site/ownerUid').val() === auth.uid)"
