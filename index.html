@@ -110,12 +110,14 @@
       }
 
       .brand {
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 700;
         letter-spacing: -0.01em;
         color: var(--navy-900);
         white-space: nowrap;
-        flex-shrink: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
       }
 
       .nav-links {
@@ -151,21 +153,21 @@
       .nav-actions {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         flex-shrink: 0;
       }
 
       .lang-btn {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        height: 40px;
-        padding: 0 14px;
+        gap: 5px;
+        height: 36px;
+        padding: 0 10px;
         border: none;
         border-radius: 6px;
         background: var(--cobalt);
         color: var(--white);
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
@@ -173,6 +175,36 @@
       }
 
       .lang-btn:hover { background: var(--cobalt-dark); }
+
+      .guest-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 36px;
+        max-width: 96px;
+        padding: 0 9px;
+        border: 1px solid var(--hairline);
+        border-radius: 6px;
+        background: var(--white);
+        color: var(--navy-900);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+
+      .guest-nav-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+      .guest-nav-btn.logged { background: #eff6ff; border-color: #93c5fd; color: var(--cobalt-dark); }
+      .guest-nav-btn span { overflow: hidden; text-overflow: ellipsis; }
+
+      @media (min-width: 640px) {
+        .nav-actions { gap: 8px; }
+        .lang-btn { height: 40px; padding: 0 14px; font-size: 13px; gap: 7px; }
+        .guest-nav-btn { height: 40px; max-width: 150px; padding: 0 12px; font-size: 13px; gap: 6px; }
+      }
 
       .menu-btn {
         display: inline-flex;
@@ -1183,6 +1215,72 @@
 
       .seg-btn.active { background: var(--navy-900); color: var(--white); }
 
+      .fb-status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: var(--navy-900);
+        font-weight: 600;
+      }
+
+      .fb-state-text {
+        font-size: 12px;
+        font-weight: 700;
+        color: #047857;
+      }
+
+      .fb-state-text.warn { color: #b45309; }
+      .fb-state-text.err { color: #b91c1c; }
+
+      .fb-banner {
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+      }
+
+      .fb-banner p {
+        font-size: 12px;
+        color: #1e3a8a;
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+
+      .fb-actions-stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      .fb-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid var(--hairline);
+        background: var(--white);
+        color: var(--navy-900);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .fb-btn-outline:hover { background: #f1f5f9; }
+
+      .fb-preview-note {
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #047857;
+      }
+
       /* Lightbox Modal (smooth fade & scale) */
       .modal-backdrop {
         position: fixed;
@@ -1330,6 +1428,13 @@
         <a href="#home" class="brand">VIJENDRA MY IDENTITY</a>
         <nav class="nav-links" id="desktopNav" aria-label="Primary"></nav>
         <div class="nav-actions">
+          <button type="button" class="guest-nav-btn" id="guestNavBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span id="guestNavText">लॉगिन</span>
+          </button>
           <button type="button" class="lang-btn" id="langToggleBtn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
@@ -1458,10 +1563,13 @@
       <!-- 6. Photo Posts / Gallery -->
       <section id="photos" class="section">
         <div class="container">
-          <div style="max-width: 600px; margin-bottom: 32px;">
-            <p class="section-index">05</p>
-            <h2 class="section-title" id="galleryTitle"></h2>
-            <p class="section-sub" id="gallerySub"></p>
+          <div class="section-header-row" style="margin-bottom: 32px;">
+            <div style="max-width: 600px;">
+              <p class="section-index">05</p>
+              <h2 class="section-title" id="galleryTitle"></h2>
+              <p class="section-sub" id="gallerySub"></p>
+            </div>
+            <button type="button" class="btn-blue" id="publicPostBtn" style="flex-shrink:0;">+ फ़ोटो पोस्ट करें</button>
           </div>
           <div id="galleryContainer"></div>
         </div>
@@ -1548,6 +1656,28 @@
       </div>
     </div>
 
+    <!-- Name-Only User Login Modal -->
+    <div class="modal-backdrop" id="guestLoginModal" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 420px;">
+        <div class="modal-head">
+          <h3 id="guestLoginTitle"></h3>
+          <button type="button" class="btn-outline" style="height:34px;padding:0 10px;" id="closeGuestLoginBtn">×</button>
+        </div>
+        <div class="modal-body" id="guestLoginBody"></div>
+      </div>
+    </div>
+
+    <!-- Quick Photo Post Modal (for Name-logged-in users) -->
+    <div class="modal-backdrop" id="guestPostModal" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 460px;">
+        <div class="modal-head">
+          <h3 id="guestPostTitle"></h3>
+          <button type="button" class="btn-outline" style="height:34px;padding:0 10px;" id="closeGuestPostBtn">×</button>
+        </div>
+        <div class="modal-body" id="guestPostBody"></div>
+      </div>
+    </div>
+
     <script>
       (function () {
         // Capture pristine HTML before any runtime DOM mutations (used for clean single-file export)
@@ -1570,6 +1700,7 @@
         var AUTH_KEY = 'vijendra_my_identity_admin_auth_v2';
         var SESSION_KEY = 'vijendra_my_identity_admin_session_v2';
         var LANG_KEY = 'vijendra_my_identity_lang_v1';
+        var GUEST_NAME_KEY = 'vijendra_my_identity_guest_name_v1';
         var MAX_IMG = 15 * 1024 * 1024;
         // Pre-configured salted SHA-256 hash (password is never stored in plain text)
         var DEFAULT_ADMIN_AUTH = {
@@ -1705,8 +1836,36 @@
             lockHead: 'एडमिन लॉक',
             lockBtn: 'लॉक करें (Logout)',
             photoUploading: 'फ़ोटो तैयार हो रही है...',
-            photoNote: 'मुख्य फ़ोटो सुरक्षित रूप से सहेजी जाती है। सभी लोगों के लिए GitHub पर स्थायी रखने हेतु Settings से अपडेटेड index.html डाउनलोड कर अपलोड करें।',
+            photoNote: 'मुख्य फ़ोटो सुरक्षित रूप से सहेजी जाती है। Firebase लाइव जुड़ते ही यह अपने-आप ऑनलाइन सेव हो जाएगी।',
             storageErr: 'फ़ोटो सहेजने में स्टोरेज समस्या आई। कृपया छोटी फ़ोटो चुनें या Settings से फ़ाइल डाउनलोड कर लें।',
+            fbHead: 'Firebase लाइव क्लाउड (Guest / सिर्फ़ नाम)',
+            fbOnline: 'Firebase जुड़ा हुआ है',
+            fbConnecting: 'Firebase जुड़ रहा है...',
+            fbGuestLbl: 'आपका नाम (Guest Name)',
+            fbGuestPh: 'जैसे: Vijendra',
+            fbGuestSaveBtn: 'नाम सहेजें',
+            fbGuestSaved: 'नाम सहेजा गया:',
+            fbGuestNote: 'सिर्फ़ अपना नाम डालकर लॉगिन करें — कोई पासवर्ड या Google अकाउंट नहीं चाहिए।',
+            fbGuestErr: 'कृपया अपना नाम लिखें।',
+            fbLoginBtn: 'लॉगिन',
+            fbLoginTitle: 'सिर्फ़ नाम से लॉगिन करें',
+            fbLoginSubmit: 'लॉगिन करें',
+            fbLogoutBtn: 'लॉगआउट करें',
+            fbWelcome: 'लॉगिन है:',
+            fbPostBtn: '+ फ़ोटो पोस्ट करें',
+            fbPostingAs: 'पोस्ट करने वाले का नाम:',
+            fbSyncAllBtn: 'सभी डेटा Firebase में भेजें',
+            fbCopyRulesBtn: 'Firebase Rules कॉपी करें',
+            fbRulesCopied: 'Firebase Rules कॉपी हो गए! Console → Realtime Database → Rules में पेस्ट करें।',
+            fbCopyFail: 'कॉपी नहीं हो सका। कृपया database.rules.json फ़ाइल से नियम कॉपी करें।',
+            fbSavedCloud: 'Firebase में लाइव सेव हो गया!',
+            fbDeletedCloud: 'Firebase से हटा दिया गया!',
+            fbSyncDone: 'सभी फ़ोटो और जानकारी Firebase में लाइव सेव हो गई!',
+            fbPermErr: 'Firebase में लिखने की अनुमति नहीं मिली। Console → Authentication में Anonymous चालू करें और Rules लगाएँ।',
+            fbAuthErr: 'Guest कनेक्ट नहीं हुआ। Firebase Console → Authentication → Sign-in method में Anonymous चालू करें।',
+            fbNetErr: 'Firebase से जुड़ नहीं सका, बदलाव लोकल में सुरक्षित हैं।',
+            fbRulesNote: 'कोई Google लॉगिन नहीं चाहिए। Firebase Console → Authentication → Sign-in method में Anonymous चालू करें और Rules पेस्ट कर दें।',
+            fbPhotoReady: 'फ़ोटो तैयार है ✓ — अब पोस्ट/सेव दबाएँ',
             imgErr: 'कृपया सही इमेज फ़ाइल चुनें (JPG/PNG/WEBP, अधिकतम 15 MB)।',
             emailErr: 'कृपया सही ईमेल पता लिखें।',
             linkErr: 'लिंक https:// या http:// से शुरू होना चाहिए।',
@@ -1828,8 +1987,36 @@
             lockHead: 'Admin Lock',
             lockBtn: 'Lock Panel (Logout)',
             photoUploading: 'Optimizing photo...',
-            photoNote: 'Your main photo is auto-compressed and safely stored in this browser. To show it to everyone on GitHub Pages, download and upload index.html from Settings.',
+            photoNote: 'Your main photo is auto-compressed and saved locally, and syncs live to Firebase for all visitors.',
             storageErr: 'Could not save photo to browser storage. Please try a smaller photo or download index.html from Settings.',
+            fbHead: 'Firebase Live Cloud (Guest Name Only)',
+            fbOnline: 'Firebase connected',
+            fbConnecting: 'Connecting to Firebase...',
+            fbGuestLbl: 'Your Name (Guest)',
+            fbGuestPh: 'e.g. Vijendra',
+            fbGuestSaveBtn: 'Save Name',
+            fbGuestSaved: 'Guest name saved:',
+            fbGuestNote: 'Sign in using only your name — no password or Google account required.',
+            fbGuestErr: 'Please enter your name.',
+            fbLoginBtn: 'Login',
+            fbLoginTitle: 'Login With Name Only',
+            fbLoginSubmit: 'Login',
+            fbLogoutBtn: 'Logout',
+            fbWelcome: 'Logged in as:',
+            fbPostBtn: '+ Post Photo',
+            fbPostingAs: 'Posting as:',
+            fbSyncAllBtn: 'Sync All Data to Firebase',
+            fbCopyRulesBtn: 'Copy Firebase Rules',
+            fbRulesCopied: 'Rules copied! Paste into Firebase Console → Realtime Database → Rules.',
+            fbCopyFail: 'Copy blocked by browser. Copy rules from database.rules.json instead.',
+            fbSavedCloud: 'Saved live to Firebase!',
+            fbDeletedCloud: 'Deleted from Firebase!',
+            fbSyncDone: 'All photos & details synced live to Firebase!',
+            fbPermErr: 'Firebase write denied. Enable Anonymous in Authentication and apply the Realtime Database Rules.',
+            fbAuthErr: 'Could not start Guest session. Enable Anonymous under Firebase Console → Authentication → Sign-in method.',
+            fbNetErr: 'Could not reach Firebase; changes are safely saved locally.',
+            fbRulesNote: 'No Google login required. Enable Anonymous in Firebase Console → Authentication → Sign-in method and paste the Rules.',
+            fbPhotoReady: 'Photo ready ✓ — tap Post/Add now',
             imgErr: 'Please choose a valid image file (JPG/PNG/WEBP, max 15 MB).',
             emailErr: 'Please enter a valid email address.',
             linkErr: 'Link must start with https:// or http://.',
@@ -1922,8 +2109,17 @@
 
         function normalizeData(raw) {
           var base = raw || {};
+          var st = base.sectionTs && typeof base.sectionTs === 'object' ? base.sectionTs : {};
           return {
             updatedAt: typeof base.updatedAt === 'number' ? base.updatedAt : 0,
+            sectionTs: {
+              profile: typeof st.profile === 'number' ? st.profile : 0,
+              education: typeof st.education === 'number' ? st.education : 0,
+              business: typeof st.business === 'number' ? st.business : 0,
+              contact: typeof st.contact === 'number' ? st.contact : 0,
+              photoPosts: typeof st.photoPosts === 'number' ? st.photoPosts : 0,
+              projects: typeof st.projects === 'number' ? st.projects : 0
+            },
             photoDataUrl: isSafeImg(base.photoDataUrl) ? base.photoDataUrl : null,
             education: {
               college: base.education && typeof base.education.college === 'string' ? base.education.college : '',
@@ -2168,6 +2364,12 @@
           document.documentElement.lang = lang;
           setText('langToggleText', t.langBtn);
           setText('footerAdminBtn', t.adminBtn + ' Panel');
+          setText('publicPostBtn', t.fbPostBtn);
+          var gNavBtn = document.getElementById('guestNavBtn');
+          if (gNavBtn) {
+            gNavBtn.classList.toggle('logged', !!fbState.guestName);
+            setText('guestNavText', fbState.guestName || t.fbLoginBtn);
+          }
 
           document.getElementById('desktopNav').innerHTML = t.nav.map(function (n) {
             return '<a href="' + n[0] + '">' + esc(n[1]) + '</a>';
@@ -2267,16 +2469,20 @@
             galWrap.innerHTML = '<div class="empty-gallery"><p style="font-size:14px;">' + esc(t.galleryEmpty) + '</p></div>';
           } else {
             galWrap.innerHTML = '<div class="gallery-grid">' + data.photoPosts.map(function (p) {
+              var meta = esc(p.category) + (p.postedBy ? ' · ' + esc(p.postedBy) : '') + ' · ' + esc(p.createdAt);
               return '<button type="button" class="gallery-card" data-photo-id="' + esc(p.id) + '">' +
                 '<img src="' + esc(p.imageDataUrl) + '" alt="' + esc(p.caption || 'Photo') + '" />' +
                 '<div class="gallery-meta"><p class="gallery-caption">' + esc(p.caption || 'Photo') + '</p>' +
-                '<p class="gallery-sub">' + esc(p.category) + ' · ' + esc(p.createdAt) + '</p></div></button>';
+                '<p class="gallery-sub">' + meta + '</p></div></button>';
             }).join('') + '</div>';
             galWrap.querySelectorAll('[data-photo-id]').forEach(function (btn) {
               btn.onclick = function () {
                 var id = btn.getAttribute('data-photo-id');
                 var found = data.photoPosts.find(function (x) { return x.id === id; });
-                if (found) openLightbox(found.caption || 'Photo', found.imageDataUrl, found.category + ' · ' + found.createdAt, '', '');
+                if (found) {
+                  var mText = found.category + (found.postedBy ? ' · ' + found.postedBy : '') + ' · ' + found.createdAt;
+                  openLightbox(found.caption || 'Photo', found.imageDataUrl, mText, '', '');
+                }
               };
             });
           }
@@ -2309,7 +2515,7 @@
               var safeLink = p.link && isSafeUrl(p.link) ? p.link : '';
               return '<article class="project-card">' +
                 (isSafeImg(p.imageDataUrl) ? '<img class="project-img" src="' + esc(p.imageDataUrl) + '" alt="' + esc(p.title) + '" />' : '') +
-                '<div class="project-body"><p class="project-meta">' + (p.category === 'editing' ? 'Editing' : 'Website') + ' · ' + esc(p.createdAt) + '</p>' +
+                '<div class="project-body"><p class="project-meta">' + (p.category === 'editing' ? 'Editing' : 'Website') + (p.postedBy ? ' · ' + esc(p.postedBy) : '') + ' · ' + esc(p.createdAt) + '</p>' +
                 '<h3>' + esc(p.title) + '</h3>' +
                 (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
                 '<div class="project-footer"><button type="button" class="link-btn" data-proj-id="' + esc(p.id) + '">' + esc(t.viewDetails) + '</button>' +
@@ -2320,7 +2526,10 @@
               btn.onclick = function () {
                 var id = btn.getAttribute('data-proj-id');
                 var found = data.projects.find(function (x) { return x.id === id; });
-                if (found) openLightbox(found.title, found.imageDataUrl, (found.category === 'editing' ? 'Editing' : 'Website') + ' · ' + found.createdAt, found.description, found.link);
+                if (found) {
+                  var mText = (found.category === 'editing' ? 'Editing' : 'Website') + (found.postedBy ? ' · ' + found.postedBy : '') + ' · ' + found.createdAt;
+                  openLightbox(found.title, found.imageDataUrl, mText, found.description, found.link);
+                }
               };
             });
           }
@@ -2503,16 +2712,27 @@
               readImageFile(file, function (url, err) {
                 ev.target.value = '';
                 if (err) { flashMsg(err, 'err'); return; }
+                var now = Date.now();
                 data.photoDataUrl = url;
+                data.sectionTs.profile = now;
                 saveData(function (ok) {
                   if (ok) flashMsg(t.savedMsg, 'ok');
                 });
+                pushSectionToFb('profile', { photoDataUrl: url, updatedAt: now });
                 renderPublic();
                 renderDrawer();
-              }, { maxDim: 900, targetLen: 320000 });
+              }, { maxDim: 900, targetLen: 260000 });
             };
             var rmP = document.getElementById('admRemoveProfilePhoto');
-            if (rmP) rmP.onclick = function () { data.photoDataUrl = null; saveData(); renderPublic(); renderDrawer(); };
+            if (rmP) rmP.onclick = function () {
+              var now = Date.now();
+              data.photoDataUrl = null;
+              data.sectionTs.profile = now;
+              saveData();
+              pushSectionToFb('profile', { photoDataUrl: null, updatedAt: now });
+              renderPublic();
+              renderDrawer();
+            };
 
             document.getElementById('admBizPhoto').onchange = function (ev) {
               var file = ev.target.files && ev.target.files[0];
@@ -2521,34 +2741,79 @@
               readImageFile(file, function (url, err) {
                 ev.target.value = '';
                 if (err) { flashMsg(err, 'err'); return; }
+                var now = Date.now();
                 data.business.imageDataUrl = url;
+                data.sectionTs.business = now;
                 saveData(function (ok) {
                   if (ok) flashMsg(t.savedMsg, 'ok');
                 });
+                pushSectionToFb('business', {
+                  name: data.business.name,
+                  description: data.business.description,
+                  services: data.business.services,
+                  imageDataUrl: url,
+                  updatedAt: now
+                });
                 renderPublic();
                 renderDrawer();
-              }, { maxDim: 1100, targetLen: 350000 });
+              }, { maxDim: 1100, targetLen: 280000 });
             };
             var rmB = document.getElementById('admRemoveBizPhoto');
-            if (rmB) rmB.onclick = function () { data.business.imageDataUrl = null; saveData(); renderPublic(); renderDrawer(); };
+            if (rmB) rmB.onclick = function () {
+              var now = Date.now();
+              data.business.imageDataUrl = null;
+              data.sectionTs.business = now;
+              saveData();
+              pushSectionToFb('business', {
+                name: data.business.name,
+                description: data.business.description,
+                services: data.business.services,
+                imageDataUrl: null,
+                updatedAt: now
+              });
+              renderPublic();
+              renderDrawer();
+            };
 
             document.getElementById('admBizForm').onsubmit = function (ev) {
               ev.preventDefault();
+              var now = Date.now();
               data.business.name = document.getElementById('admBizName').value.trim();
               data.business.description = document.getElementById('admBizDesc').value.trim();
               data.business.services = document.getElementById('admBizServ').value.trim();
-              saveData(); renderPublic(); flashMsg(t.savedMsg, 'ok');
+              data.sectionTs.business = now;
+              saveData();
+              pushSectionToFb('business', {
+                name: data.business.name,
+                description: data.business.description,
+                services: data.business.services,
+                imageDataUrl: data.business.imageDataUrl,
+                updatedAt: now
+              });
+              renderPublic();
+              flashMsg(t.savedMsg, 'ok');
             };
 
             document.getElementById('admEduForm').onsubmit = function (ev) {
               ev.preventDefault();
+              var now = Date.now();
               data.education = {
                 college: document.getElementById('admEduCollege').value.trim(),
                 course: document.getElementById('admEduCourse').value.trim(),
                 year: document.getElementById('admEduYear').value.trim(),
                 notes: document.getElementById('admEduNotes').value.trim()
               };
-              saveData(); renderPublic(); flashMsg(t.savedMsg, 'ok');
+              data.sectionTs.education = now;
+              saveData();
+              pushSectionToFb('education', {
+                college: data.education.college,
+                course: data.education.course,
+                year: data.education.year,
+                notes: data.education.notes,
+                updatedAt: now
+              });
+              renderPublic();
+              flashMsg(t.savedMsg, 'ok');
             };
 
             document.getElementById('admContactForm').onsubmit = function (ev) {
@@ -2556,8 +2821,17 @@
               var em = document.getElementById('admEmail').value.trim();
               var wa = document.getElementById('admWa').value.trim();
               if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { flashMsg(t.emailErr, 'err'); return; }
+              var now = Date.now();
               data.contact = { email: em, whatsapp: wa };
-              saveData(); renderPublic(); flashMsg(t.savedMsg, 'ok');
+              data.sectionTs.contact = now;
+              saveData();
+              pushSectionToFb('contact', {
+                email: em,
+                whatsapp: wa,
+                updatedAt: now
+              });
+              renderPublic();
+              flashMsg(t.savedMsg, 'ok');
             };
           }
 
@@ -2569,7 +2843,7 @@
               '<div class="form-group"><label>' + esc(t.postCapLbl) + '</label><input type="text" class="form-control" id="postCaption" /></div>' +
               '<div class="form-group"><label>' + esc(t.postCatLbl) + '</label>' +
               '<select class="form-control" id="postCategory"><option value="Business">Business</option><option value="Editing">Editing</option><option value="Website">Website</option><option value="Personal">Personal</option></select></div>' +
-              '<div class="form-group"><label>' + esc(t.postFileLbl) + '</label><input type="file" accept="image/*" class="form-control" id="postImgFile" style="padding:8px;" required /></div>' +
+              '<div class="form-group"><label>' + esc(t.postFileLbl) + '</label><input type="file" accept="image/*" class="form-control" id="postImgFile" style="padding:8px;" required /><div id="postImgPreview"></div></div>' +
               '<button type="submit" class="btn-blue" style="width:100%;">' + esc(t.postBtn) + '</button>' +
               '</form></div>' +
               '<div class="panel-card"><h4>' + esc(t.postedListHead) + ' (' + data.photoPosts.length + ')</h4>' +
@@ -2581,34 +2855,60 @@
                 }).join('')) +
               '</div>';
 
+            var admPostCompressing = false;
             document.getElementById('postImgFile').onchange = function (ev) {
               var file = ev.target.files && ev.target.files[0];
               if (!file) return;
+              admPostCompressing = true;
               showToast(t.photoUploading);
               readImageFile(file, function (url, err) {
-                if (err) { flashMsg(err, 'err'); ev.target.value = ''; pendingPostImg = null; return; }
+                admPostCompressing = false;
+                var pv = document.getElementById('postImgPreview');
+                if (err) {
+                  flashMsg(err, 'err');
+                  ev.target.value = '';
+                  pendingPostImg = null;
+                  if (pv) pv.innerHTML = '';
+                  return;
+                }
                 pendingPostImg = url;
-              }, { maxDim: 1100, targetLen: 320000 });
+                if (pv) pv.innerHTML = '<img class="preview-thumb" style="margin-top:8px;" src="' + esc(url) + '" alt="Preview" /><p class="fb-preview-note">' + esc(t.fbPhotoReady) + '</p>';
+              }, { maxDim: 1100, targetLen: 260000 });
             };
 
             document.getElementById('admPhotoPostForm').onsubmit = function (ev) {
               ev.preventDefault();
+              if (admPostCompressing) { flashMsg(t.photoUploading, 'ok'); return; }
               if (!pendingPostImg) { flashMsg(t.imgErr, 'err'); return; }
-              data.photoPosts.unshift({
-                id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6),
+              var now = Date.now();
+              var newPost = {
+                id: 'p_' + now.toString() + '_' + Math.random().toString(36).slice(2, 6),
                 caption: document.getElementById('postCaption').value.trim(),
                 category: document.getElementById('postCategory').value,
                 imageDataUrl: pendingPostImg,
-                createdAt: new Date().toISOString().slice(0, 10)
-              });
-              saveData(); renderPublic(); renderDrawer(); flashMsg(t.savedMsg, 'ok');
+                postedBy: fbState.guestName || 'Vijendra',
+                postedByUid: fbState.uid || '',
+                createdAt: new Date().toISOString().slice(0, 10),
+                ts: now
+              };
+              data.photoPosts.unshift(newPost);
+              data.sectionTs.photoPosts = now;
+              saveData();
+              pushItemToFb('photoPosts', newPost);
+              renderPublic();
+              renderDrawer();
+              flashMsg(t.savedMsg, 'ok');
             };
 
             bodyEl.querySelectorAll('[data-del-photo]').forEach(function (btn) {
               btn.onclick = function () {
                 var id = btn.getAttribute('data-del-photo');
                 data.photoPosts = data.photoPosts.filter(function (p) { return p.id !== id; });
-                saveData(); renderPublic(); renderDrawer();
+                data.sectionTs.photoPosts = Date.now();
+                saveData();
+                deleteItemFromFb('photoPosts', id);
+                renderPublic();
+                renderDrawer();
               };
             });
           }
@@ -2623,7 +2923,7 @@
               '<div class="form-group"><label>' + esc(t.postCatLbl) + '</label><div class="seg-row"><button type="button" class="seg-btn active" id="admCatEd">Editing</button><button type="button" class="seg-btn" id="admCatWeb">Website</button></div></div>' +
               '<div class="form-group"><label>' + esc(t.projDescLbl) + '</label><textarea rows="2" class="form-control" id="admProjDesc"></textarea></div>' +
               '<div class="form-group"><label>' + esc(t.projLinkLbl) + '</label><input type="text" class="form-control" id="admProjLink" placeholder="https://..." /></div>' +
-              '<div class="form-group"><label>' + esc(t.projImgLbl) + '</label><input type="file" accept="image/*" class="form-control" id="admProjImg" style="padding:8px;" /></div>' +
+              '<div class="form-group"><label>' + esc(t.projImgLbl) + '</label><input type="file" accept="image/*" class="form-control" id="admProjImg" style="padding:8px;" /><div id="projImgPreview"></div></div>' +
               '<button type="submit" class="btn-blue" style="width:100%;">' + esc(t.projAddBtn) + '</button>' +
               '</form></div>' +
               '<div class="panel-card"><h4>' + esc(t.projListHead) + ' (' + data.projects.length + ')</h4>' +
@@ -2645,43 +2945,84 @@
               this.classList.add('active');
               document.getElementById('admCatEd').classList.remove('active');
             };
+            var admProjCompressing = false;
             document.getElementById('admProjImg').onchange = function (ev) {
               var file = ev.target.files && ev.target.files[0];
               if (!file) return;
+              admProjCompressing = true;
               showToast(t.photoUploading);
               readImageFile(file, function (url, err) {
-                if (err) { flashMsg(err, 'err'); ev.target.value = ''; projImg = ''; return; }
+                admProjCompressing = false;
+                var pv = document.getElementById('projImgPreview');
+                if (err) {
+                  flashMsg(err, 'err');
+                  ev.target.value = '';
+                  projImg = '';
+                  if (pv) pv.innerHTML = '';
+                  return;
+                }
                 projImg = url;
-              }, { maxDim: 1100, targetLen: 320000 });
+                if (pv) pv.innerHTML = '<img class="preview-thumb" style="margin-top:8px;" src="' + esc(url) + '" alt="Preview" /><p class="fb-preview-note">' + esc(t.fbPhotoReady) + '</p>';
+              }, { maxDim: 1100, targetLen: 260000 });
             };
             document.getElementById('admProjForm').onsubmit = function (ev) {
               ev.preventDefault();
+              if (admProjCompressing) { flashMsg(t.photoUploading, 'ok'); return; }
               var title = document.getElementById('admProjTitle').value.trim();
               var link = document.getElementById('admProjLink').value.trim();
               if (!title) { flashMsg(t.titleErr, 'err'); return; }
               if (link && !isSafeUrl(link)) { flashMsg(t.linkErr, 'err'); return; }
-              data.projects.unshift({
-                id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6),
+              var now = Date.now();
+              var newProj = {
+                id: 'w_' + now.toString() + '_' + Math.random().toString(36).slice(2, 6),
                 title: title,
                 category: projCat,
                 description: document.getElementById('admProjDesc').value.trim(),
                 link: link,
                 imageDataUrl: projImg,
-                createdAt: new Date().toISOString().slice(0, 10)
-              });
-              saveData(); renderPublic(); renderDrawer(); flashMsg(t.savedMsg, 'ok');
+                postedBy: fbState.guestName || 'Vijendra',
+                createdAt: new Date().toISOString().slice(0, 10),
+                ts: now
+              };
+              data.projects.unshift(newProj);
+              data.sectionTs.projects = now;
+              saveData();
+              pushItemToFb('projects', newProj);
+              renderPublic();
+              renderDrawer();
+              flashMsg(t.savedMsg, 'ok');
             };
             bodyEl.querySelectorAll('[data-del-proj]').forEach(function (btn) {
               btn.onclick = function () {
                 var id = btn.getAttribute('data-del-proj');
                 data.projects = data.projects.filter(function (p) { return p.id !== id; });
-                saveData(); renderPublic(); renderDrawer();
+                data.sectionTs.projects = Date.now();
+                saveData();
+                deleteItemFromFb('projects', id);
+                renderPublic();
+                renderDrawer();
               };
             });
           }
 
           if (adminTab === 'settings') {
+            var fbLabel = fbState.readError ? t.fbNetErr : (fbState.ready ? t.fbOnline : t.fbConnecting);
+            var fbCls = fbState.readError ? 'err' : (fbState.ready ? '' : 'warn');
             bodyEl.innerHTML = alertHtml +
+              '<div class="panel-card"><h4>' + esc(t.fbHead) + '</h4>' +
+              '<div class="fb-status-row"><span>Realtime DB</span><span class="fb-state-text ' + fbCls + '">' + esc(fbLabel) + '</span></div>' +
+              '<p class="form-hint" style="margin-bottom:10px;">' + esc(t.fbGuestNote) + '</p>' +
+              '<form id="admGuestForm" style="margin-bottom:10px;">' +
+              '<div class="form-group"><label>' + esc(t.fbGuestLbl) + '</label><input type="text" maxlength="40" class="form-control" id="admGuestName" placeholder="' + esc(t.fbGuestPh) + '" value="' + esc(fbState.guestName) + '" required /></div>' +
+              '<button type="submit" class="btn-navy" style="width:100%;">' + esc(t.fbGuestSaveBtn) + '</button>' +
+              '</form>' +
+              '<div class="fb-actions-stack">' +
+              '<button type="button" class="btn-blue" id="admFbSyncBtn" style="width:100%;">' + esc(t.fbSyncAllBtn) + '</button>' +
+              '<button type="button" class="fb-btn-outline" id="admFbCopyRulesBtn">' + esc(t.fbCopyRulesBtn) + '</button>' +
+              '</div>' +
+              '<p class="form-hint" style="margin-top:10px;">' + esc(t.fbRulesNote) + '</p>' +
+              '</div>' +
+
               '<div class="panel-card"><h4>' + esc(t.publishHead) + '</h4>' +
               '<p class="form-hint" style="margin-bottom:14px;">' + esc(t.publishNote) + '</p>' +
               '<button type="button" class="btn-blue" id="admDownloadBtn" style="width:100%;">' + esc(t.downloadBtn) + '</button></div>' +
@@ -2695,6 +3036,51 @@
 
               '<div class="panel-card"><h4>' + esc(t.lockHead) + '</h4>' +
               '<button type="button" class="btn-danger" id="admLockBtn" style="width:100%;height:42px;">' + esc(t.lockBtn) + '</button></div>';
+
+            document.getElementById('admGuestForm').onsubmit = function (ev) {
+              ev.preventDefault();
+              var name = document.getElementById('admGuestName').value.trim().slice(0, 40);
+              if (!name) { flashMsg(t.fbGuestErr, 'err'); return; }
+              saveGuestName(name);
+            };
+            var fbSyncBtn = document.getElementById('admFbSyncBtn');
+            if (fbSyncBtn) fbSyncBtn.onclick = function () { pushAllToFb(); };
+            var fbCopyBtn = document.getElementById('admFbCopyRulesBtn');
+            if (fbCopyBtn) fbCopyBtn.onclick = function () {
+              var sampleRules = JSON.stringify({
+                rules: {
+                  public_site: {
+                    '.read': true,
+                    ownerUid: {
+                      '.write': 'auth != null && (!data.exists() || data.val() === auth.uid)'
+                    },
+                    profile: {
+                      '.write': "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+                    },
+                    education: {
+                      '.write': "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+                    },
+                    business: {
+                      '.write': "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+                    },
+                    contact: {
+                      '.write': "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+                    },
+                    projects: {
+                      '.write': "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+                    },
+                    photoPosts: {
+                      '$postId': {
+                        '.write': "auth != null && ((!data.exists() && newData.child('postedByUid').val() === auth.uid) || data.child('postedByUid').val() === auth.uid || root.child('public_site/ownerUid').val() === auth.uid)"
+                      }
+                    }
+                  }
+                }
+              }, null, 2);
+              copyTextSafely(sampleRules, function (copied) {
+                flashMsg(copied ? t.fbRulesCopied : t.fbCopyFail, copied ? 'ok' : 'err');
+              });
+            };
 
             document.getElementById('admDownloadBtn').onclick = function () {
               exportUpdatedHtml();
@@ -2771,6 +3157,171 @@
           this.setAttribute('aria-expanded', String(menuOpen));
         };
 
+        var pendingOpenGuestPost = false;
+
+        function copyTextSafely(text, cb) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { cb(true); }).catch(function () {
+              cb(fallbackCopyText(text));
+            });
+          } else {
+            cb(fallbackCopyText(text));
+          }
+        }
+
+        function fallbackCopyText(text) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return !!ok;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function openGuestLoginModal(afterPost) {
+          pendingOpenGuestPost = !!afterPost;
+          var t = COPY[lang];
+          setText('guestLoginTitle', t.fbLoginTitle);
+          var body = document.getElementById('guestLoginBody');
+          body.innerHTML =
+            (fbState.guestName
+              ? '<div class="fb-banner"><p style="margin-bottom:0;"><strong>' + esc(t.fbWelcome) + '</strong> ' + esc(fbState.guestName) + '</p></div>'
+              : '') +
+            '<p class="form-hint" style="margin-bottom:12px;">' + esc(t.fbGuestNote) + '</p>' +
+            '<form id="guestLoginForm">' +
+            '<div class="form-group"><label>' + esc(t.fbGuestLbl) + '</label>' +
+            '<input type="text" maxlength="40" class="form-control" id="guestLoginNameInput" placeholder="' + esc(t.fbGuestPh) + '" value="' + esc(fbState.guestName) + '" required /></div>' +
+            '<button type="submit" class="btn-blue" style="width:100%;">' + esc(t.fbLoginSubmit) + '</button>' +
+            '</form>' +
+            (fbState.guestName
+              ? '<button type="button" class="fb-btn-outline" id="guestLogoutBtn" style="margin-top:10px;color:#b91c1c;border-color:#fecaca;">' + esc(t.fbLogoutBtn) + '</button>'
+              : '');
+
+          document.getElementById('guestLoginForm').onsubmit = function (ev) {
+            ev.preventDefault();
+            var name = document.getElementById('guestLoginNameInput').value.trim().slice(0, 40);
+            if (!name) { showToast(t.fbGuestErr); return; }
+            saveGuestName(name);
+            document.getElementById('guestLoginModal').classList.remove('open');
+            renderPublic();
+            if (pendingOpenGuestPost) {
+              pendingOpenGuestPost = false;
+              openGuestPostModal();
+            }
+          };
+
+          var outBtn = document.getElementById('guestLogoutBtn');
+          if (outBtn) {
+            outBtn.onclick = function () {
+              fbState.guestName = '';
+              try { localStorage.removeItem(GUEST_NAME_KEY); } catch (e) {}
+              document.getElementById('guestLoginModal').classList.remove('open');
+              renderPublic();
+              if (document.getElementById('adminDrawerBackdrop').classList.contains('open') && adminTab === 'settings') {
+                renderDrawer();
+              }
+            };
+          }
+
+          document.getElementById('guestLoginModal').classList.add('open');
+          setTimeout(function () {
+            var inp = document.getElementById('guestLoginNameInput');
+            if (inp) inp.focus();
+          }, 80);
+        }
+
+        function openGuestPostModal() {
+          var t = COPY[lang];
+          var pendingImg = null;
+          var isCompressing = false;
+          setText('guestPostTitle', t.postPhotoHead);
+          var body = document.getElementById('guestPostBody');
+          body.innerHTML =
+            '<p class="form-hint" style="margin-bottom:12px;">' + esc(t.fbPostingAs) + ' <strong>' + esc(fbState.guestName) + '</strong></p>' +
+            '<form id="guestPhotoPostForm">' +
+            '<div class="form-group"><label>' + esc(t.postCapLbl) + '</label><input type="text" class="form-control" id="guestPostCaption" /></div>' +
+            '<div class="form-group"><label>' + esc(t.postCatLbl) + '</label>' +
+            '<select class="form-control" id="guestPostCategory"><option value="Business">Business</option><option value="Editing">Editing</option><option value="Website">Website</option><option value="Personal">Personal</option></select></div>' +
+            '<div class="form-group"><label>' + esc(t.postFileLbl) + '</label><input type="file" accept="image/*" class="form-control" id="guestPostFile" style="padding:8px;" required /><div id="guestPostImgPreview"></div></div>' +
+            '<button type="submit" class="btn-blue" style="width:100%;">' + esc(t.postBtn) + '</button>' +
+            '</form>';
+
+          document.getElementById('guestPostFile').onchange = function (ev) {
+            var file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            isCompressing = true;
+            showToast(t.photoUploading);
+            readImageFile(file, function (url, err) {
+              isCompressing = false;
+              var pv = document.getElementById('guestPostImgPreview');
+              if (err) {
+                showToast(err);
+                ev.target.value = '';
+                pendingImg = null;
+                if (pv) pv.innerHTML = '';
+                return;
+              }
+              pendingImg = url;
+              if (pv) pv.innerHTML = '<img class="preview-thumb" style="margin-top:8px;" src="' + esc(url) + '" alt="Preview" /><p class="fb-preview-note">' + esc(t.fbPhotoReady) + '</p>';
+            }, { maxDim: 1100, targetLen: 260000 });
+          };
+
+          document.getElementById('guestPhotoPostForm').onsubmit = function (ev) {
+            ev.preventDefault();
+            if (isCompressing) { showToast(t.photoUploading); return; }
+            if (!pendingImg) { showToast(t.imgErr); return; }
+            var now = Date.now();
+            var newPost = {
+              id: 'p_' + now.toString() + '_' + Math.random().toString(36).slice(2, 6),
+              caption: document.getElementById('guestPostCaption').value.trim(),
+              category: document.getElementById('guestPostCategory').value,
+              imageDataUrl: pendingImg,
+              postedBy: fbState.guestName || 'Guest',
+              postedByUid: fbState.uid || '',
+              createdAt: new Date().toISOString().slice(0, 10),
+              ts: now
+            };
+            data.photoPosts.unshift(newPost);
+            data.sectionTs.photoPosts = now;
+            saveData();
+            pushItemToFb('photoPosts', newPost);
+            renderPublic();
+            document.getElementById('guestPostModal').classList.remove('open');
+            showToast(t.savedMsg);
+          };
+
+          document.getElementById('guestPostModal').classList.add('open');
+        }
+
+        document.getElementById('guestNavBtn').onclick = function () { openGuestLoginModal(false); };
+        document.getElementById('publicPostBtn').onclick = function () {
+          if (!fbState.guestName) openGuestLoginModal(true);
+          else openGuestPostModal();
+        };
+
+        document.getElementById('closeGuestLoginBtn').onclick = function () {
+          document.getElementById('guestLoginModal').classList.remove('open');
+          pendingOpenGuestPost = false;
+        };
+        document.getElementById('guestLoginModal').onclick = function (ev) {
+          if (ev.target === this) { this.classList.remove('open'); pendingOpenGuestPost = false; }
+        };
+
+        document.getElementById('closeGuestPostBtn').onclick = function () {
+          document.getElementById('guestPostModal').classList.remove('open');
+        };
+        document.getElementById('guestPostModal').onclick = function (ev) {
+          if (ev.target === this) this.classList.remove('open');
+        };
+
         document.getElementById('closeDetailBtn').onclick = function () {
           document.getElementById('detailModal').classList.remove('open');
         };
@@ -2782,6 +3333,9 @@
           if (ev.key === 'Escape') {
             closeAdmin();
             document.getElementById('detailModal').classList.remove('open');
+            document.getElementById('guestLoginModal').classList.remove('open');
+            document.getElementById('guestPostModal').classList.remove('open');
+            pendingOpenGuestPost = false;
           }
         });
 
@@ -2837,6 +3391,248 @@
           sections.forEach(function (sec) { navObserver.observe(sec); });
         }
 
+        var savedGuestName = '';
+        try { savedGuestName = localStorage.getItem(GUEST_NAME_KEY) || ''; } catch (e) {}
+        var fbState = {
+          ready: false,
+          readError: false,
+          guestName: savedGuestName,
+          uid: ''
+        };
+
+        function handleFbError(err) {
+          var msg = err && (err.code || err.message || '');
+          if (/permission/i.test(msg)) {
+            flashMsg(COPY[lang].fbPermErr, 'err');
+          } else if (/auth|popup|domain|unauthorized/i.test(msg)) {
+            flashMsg(COPY[lang].fbAuthErr, 'err');
+          } else {
+            flashMsg(COPY[lang].fbNetErr, 'err');
+          }
+        }
+
+        function pushSectionToFb(section, payload) {
+          if (!window.__FB__ || !window.__FB__.writeSection) return;
+          window.__FB__.writeSection(section, payload).then(function () {
+            flashMsg(COPY[lang].fbSavedCloud, 'ok');
+          }).catch(handleFbError);
+        }
+
+        function pushItemToFb(collectionName, item) {
+          if (!window.__FB__ || !window.__FB__.writeItem) return;
+          window.__FB__.writeItem(collectionName, item).then(function () {
+            flashMsg(COPY[lang].fbSavedCloud, 'ok');
+          }).catch(handleFbError);
+        }
+
+        function deleteItemFromFb(collectionName, id) {
+          if (!window.__FB__ || !window.__FB__.removeItem) return;
+          window.__FB__.removeItem(collectionName, id).then(function () {
+            flashMsg(COPY[lang].fbDeletedCloud, 'ok');
+          }).catch(handleFbError);
+        }
+
+        function pushAllToFb() {
+          if (!window.__FB__ || !window.__FB__.writeAll) {
+            flashMsg(COPY[lang].fbConnecting, 'err');
+            return;
+          }
+          var photoPostsMap = {};
+          data.photoPosts.forEach(function (p) {
+            if (p && p.id && isSafeImg(p.imageDataUrl)) {
+              photoPostsMap[String(p.id).replace(/[.#$\[\]\/]/g, '_')] = p;
+            }
+          });
+          var projectsMap = {};
+          data.projects.forEach(function (p) {
+            if (p && p.id) {
+              projectsMap[String(p.id).replace(/[.#$\[\]\/]/g, '_')] = p;
+            }
+          });
+          var now = Date.now();
+          data.updatedAt = now;
+          saveData();
+          window.__FB__.writeAll({
+            profile: { photoDataUrl: data.photoDataUrl || null, updatedAt: now },
+            education: {
+              college: data.education.college || '',
+              course: data.education.course || '',
+              year: data.education.year || '',
+              notes: data.education.notes || '',
+              updatedAt: now
+            },
+            business: {
+              name: data.business.name || '',
+              description: data.business.description || '',
+              services: data.business.services || '',
+              imageDataUrl: data.business.imageDataUrl || null,
+              updatedAt: now
+            },
+            contact: {
+              email: data.contact.email || '',
+              whatsapp: data.contact.whatsapp || '',
+              updatedAt: now
+            },
+            photoPosts: photoPostsMap,
+            projects: projectsMap
+          }).then(function () {
+            flashMsg(COPY[lang].fbSyncDone, 'ok');
+          }).catch(handleFbError);
+        }
+
+        function saveGuestName(name) {
+          fbState.guestName = name;
+          try { localStorage.setItem(GUEST_NAME_KEY, name); } catch (e) {}
+          flashMsg(COPY[lang].fbGuestSaved + ' ' + name, 'ok');
+          renderPublic();
+          if (window.__FB__ && window.__FB__.ensureGuestAuth) {
+            window.__FB__.ensureGuestAuth().then(function (uid) {
+              if (uid) fbState.uid = uid;
+            }).catch(function () {});
+          }
+        }
+
+        function mapToSortedArray(obj, requireSafeImg) {
+          if (!obj || typeof obj !== 'object') return [];
+          return Object.keys(obj).map(function (k) {
+            var item = obj[k];
+            if (!item || typeof item !== 'object') return null;
+            if (!item.id) item.id = k;
+            if (requireSafeImg && !isSafeImg(item.imageDataUrl)) return null;
+            if (typeof item.postedBy !== 'string') item.postedBy = '';
+            return item;
+          }).filter(Boolean).sort(function (a, b) {
+            return (b.ts || 0) - (a.ts || 0);
+          });
+        }
+
+        window.__VIJENDRA_BRIDGE__ = {
+          onStatus: function (status) {
+            if (!status) return;
+            if (typeof status.ready === 'boolean') fbState.ready = status.ready;
+            if (typeof status.readError === 'boolean') fbState.readError = status.readError;
+            if (typeof status.uid === 'string') fbState.uid = status.uid;
+            if (document.getElementById('adminDrawerBackdrop').classList.contains('open') && adminTab === 'settings') {
+              var active = document.activeElement;
+              var editingForm = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+              if (!editingForm) renderDrawer();
+            }
+          },
+          onRemoteData: function (remote) {
+            if (!remote || typeof remote !== 'object') return;
+            fbState.readError = false;
+            var changed = false;
+            var ts = data.sectionTs || (data.sectionTs = { profile: 0, education: 0, business: 0, contact: 0, photoPosts: 0, projects: 0 });
+            var maxTs = data.updatedAt || 0;
+
+            if (remote.profile && typeof remote.profile === 'object') {
+              var rpTs = typeof remote.profile.updatedAt === 'number' ? remote.profile.updatedAt : 0;
+              if (rpTs >= (ts.profile || 0)) {
+                var pUrl = isSafeImg(remote.profile.photoDataUrl) ? remote.profile.photoDataUrl : null;
+                if (pUrl !== data.photoDataUrl) {
+                  data.photoDataUrl = pUrl;
+                  changed = true;
+                }
+                ts.profile = Math.max(ts.profile || 0, rpTs);
+                if (rpTs > maxTs) maxTs = rpTs;
+              }
+            }
+            if (remote.education && typeof remote.education === 'object') {
+              var reTs = typeof remote.education.updatedAt === 'number' ? remote.education.updatedAt : 0;
+              if (reTs >= (ts.education || 0)) {
+                data.education = {
+                  college: typeof remote.education.college === 'string' ? remote.education.college : '',
+                  course: typeof remote.education.course === 'string' ? remote.education.course : '',
+                  year: typeof remote.education.year === 'string' ? remote.education.year : '',
+                  notes: typeof remote.education.notes === 'string' ? remote.education.notes : ''
+                };
+                ts.education = Math.max(ts.education || 0, reTs);
+                if (reTs > maxTs) maxTs = reTs;
+                changed = true;
+              }
+            }
+            if (remote.business && typeof remote.business === 'object') {
+              var rbTs = typeof remote.business.updatedAt === 'number' ? remote.business.updatedAt : 0;
+              if (rbTs >= (ts.business || 0)) {
+                data.business = {
+                  name: typeof remote.business.name === 'string' ? remote.business.name : '',
+                  description: typeof remote.business.description === 'string' ? remote.business.description : '',
+                  services: typeof remote.business.services === 'string' ? remote.business.services : '',
+                  imageDataUrl: isSafeImg(remote.business.imageDataUrl) ? remote.business.imageDataUrl : null
+                };
+                ts.business = Math.max(ts.business || 0, rbTs);
+                if (rbTs > maxTs) maxTs = rbTs;
+                changed = true;
+              }
+            }
+            if (remote.contact && typeof remote.contact === 'object') {
+              var rcTs = typeof remote.contact.updatedAt === 'number' ? remote.contact.updatedAt : 0;
+              if (rcTs >= (ts.contact || 0)) {
+                data.contact = {
+                  email: typeof remote.contact.email === 'string' ? remote.contact.email : '',
+                  whatsapp: typeof remote.contact.whatsapp === 'string' ? remote.contact.whatsapp : ''
+                };
+                ts.contact = Math.max(ts.contact || 0, rcTs);
+                if (rcTs > maxTs) maxTs = rcTs;
+                changed = true;
+              }
+            }
+            if (remote.photoPosts && typeof remote.photoPosts === 'object') {
+              var rPosts = mapToSortedArray(remote.photoPosts, true);
+              var rPostIds = {};
+              rPosts.forEach(function (p) { rPostIds[p.id] = true; });
+              // Keep any brand-new local post created within last 15s that may still be syncing
+              var nowCut = Date.now() - 15000;
+              data.photoPosts.forEach(function (lp) {
+                if (lp && lp.id && !rPostIds[lp.id] && (lp.ts || 0) > nowCut && isSafeImg(lp.imageDataUrl)) {
+                  rPosts.unshift(lp);
+                }
+              });
+              rPosts.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+              data.photoPosts = rPosts;
+              changed = true;
+            }
+            if (remote.projects && typeof remote.projects === 'object') {
+              var rProjs = mapToSortedArray(remote.projects, false).map(function (p) {
+                return {
+                  id: String(p.id || ''),
+                  title: typeof p.title === 'string' ? p.title : '',
+                  category: p.category === 'website' ? 'website' : 'editing',
+                  description: typeof p.description === 'string' ? p.description : '',
+                  link: typeof p.link === 'string' && isSafeUrl(p.link) ? p.link : '',
+                  imageDataUrl: isSafeImg(p.imageDataUrl) ? p.imageDataUrl : '',
+                  postedBy: typeof p.postedBy === 'string' ? p.postedBy : '',
+                  createdAt: typeof p.createdAt === 'string' ? p.createdAt : '',
+                  ts: typeof p.ts === 'number' ? p.ts : 0
+                };
+              });
+              var rProjIds = {};
+              rProjs.forEach(function (p) { rProjIds[p.id] = true; });
+              var pCut = Date.now() - 15000;
+              data.projects.forEach(function (lp) {
+                if (lp && lp.id && !rProjIds[lp.id] && (lp.ts || 0) > pCut) {
+                  rProjs.unshift(lp);
+                }
+              });
+              rProjs.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+              data.projects = rProjs;
+              changed = true;
+            }
+
+            if (changed) {
+              data.updatedAt = maxTs || Date.now();
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+              writeStateToIdb(data);
+              renderPublic();
+              if (document.getElementById('adminDrawerBackdrop').classList.contains('open')) {
+                var active = document.activeElement;
+                var editingForm = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+                if (!editingForm) renderDrawer();
+              }
+            }
+          }
+        };
+
         renderPublic();
         initSmoothScrollEffects();
 
@@ -2863,6 +3659,144 @@
           }
         });
       })();
+    </script>
+
+    <!-- Firebase Live Sync, Anonymous Guest Auth & Analytics (Modular CDN SDK) -->
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+      import { getAnalytics, isSupported as isAnalyticsSupported } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics.js';
+      import {
+        getAuth,
+        signInAnonymously,
+        onAuthStateChanged
+      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+      import {
+        getDatabase,
+        ref,
+        get,
+        set,
+        remove,
+        onValue
+      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-database.js';
+
+      const firebaseConfig = {
+        apiKey: 'AIzaSyB6M4hlnbINax8bTq-6ZIn9kr80oreoRXM',
+        authDomain: 'vijendra-introduction.firebaseapp.com',
+        databaseURL: 'https://vijendra-introduction-default-rtdb.firebaseio.com',
+        projectId: 'vijendra-introduction',
+        storageBucket: 'vijendra-introduction.firebasestorage.app',
+        messagingSenderId: '1057197470859',
+        appId: '1:1057197470859:web:06b0b0192a093b5f1e908e',
+        measurementId: 'G-PKVE7N2GCF'
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const auth = getAuth(app);
+
+      isAnalyticsSupported().then((ok) => {
+        if (ok) getAnalytics(app);
+      }).catch(() => {});
+
+      const safeKey = (id) => String(id || '').replace(/[.#$\[\]\/]/g, '_');
+
+      async function ensureGuestAuth() {
+        if (auth.currentUser) return auth.currentUser.uid;
+        try {
+          const res = await signInAnonymously(auth);
+          return res && res.user ? res.user.uid : '';
+        } catch (err) {
+          // Allow DB write attempt to run even if Anonymous Auth is not enabled yet (e.g. test-mode rules)
+          return '';
+        }
+      }
+
+      async function claimOwnerIfNeeded() {
+        const uid = await ensureGuestAuth();
+        if (!uid) return '';
+        try {
+          const ownerSnap = await get(ref(db, 'public_site/ownerUid'));
+          if (!ownerSnap.exists()) {
+            await set(ref(db, 'public_site/ownerUid'), uid);
+          }
+        } catch (e) {}
+        return uid;
+      }
+
+      function cleanForFb(val) {
+        if (val === undefined) return null;
+        if (val === null || typeof val !== 'object') return val;
+        if (Array.isArray(val)) return val.map(cleanForFb);
+        const out = {};
+        Object.keys(val).forEach((k) => {
+          if (val[k] !== undefined) out[k] = cleanForFb(val[k]);
+        });
+        return out;
+      }
+
+      window.__FB__ = {
+        ensureGuestAuth,
+        writeSection: async (section, payload) => {
+          await claimOwnerIfNeeded();
+          return set(ref(db, 'public_site/' + safeKey(section)), cleanForFb(payload));
+        },
+        writeItem: async (collectionName, item) => {
+          const isPost = collectionName === 'photoPosts';
+          const uid = isPost ? await ensureGuestAuth() : await claimOwnerIfNeeded();
+          const payload = cleanForFb(Object.assign({}, item));
+          if (isPost && uid && !payload.postedByUid) {
+            payload.postedByUid = uid;
+          }
+          return set(ref(db, 'public_site/' + safeKey(collectionName) + '/' + safeKey(item.id)), payload);
+        },
+        removeItem: async (collectionName, id) => {
+          const isPost = collectionName === 'photoPosts';
+          if (isPost) await ensureGuestAuth();
+          else await claimOwnerIfNeeded();
+          return remove(ref(db, 'public_site/' + safeKey(collectionName) + '/' + safeKey(id)));
+        },
+        writeAll: async (fullObj) => {
+          const uid = await claimOwnerIfNeeded();
+          await set(ref(db, 'public_site/profile'), cleanForFb(fullObj.profile || { photoDataUrl: null, updatedAt: Date.now() }));
+          await set(ref(db, 'public_site/education'), cleanForFb(fullObj.education || { college: '', course: '', year: '', notes: '', updatedAt: Date.now() }));
+          await set(ref(db, 'public_site/business'), cleanForFb(fullObj.business || { name: '', description: '', services: '', imageDataUrl: null, updatedAt: Date.now() }));
+          await set(ref(db, 'public_site/contact'), cleanForFb(fullObj.contact || { email: '', whatsapp: '', updatedAt: Date.now() }));
+          await set(ref(db, 'public_site/projects'), cleanForFb(fullObj.projects || {}));
+          const posts = fullObj.photoPosts || {};
+          const keys = Object.keys(posts);
+          for (let i = 0; i < keys.length; i++) {
+            const k = safeKey(keys[i]);
+            const item = cleanForFb(Object.assign({}, posts[keys[i]]));
+            if (uid && !item.postedByUid) item.postedByUid = uid;
+            await set(ref(db, 'public_site/photoPosts/' + k), item);
+          }
+        }
+      };
+
+      if (window.__VIJENDRA_BRIDGE__) {
+        window.__VIJENDRA_BRIDGE__.onStatus({ ready: true, readError: false });
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (window.__VIJENDRA_BRIDGE__) {
+          window.__VIJENDRA_BRIDGE__.onStatus({
+            ready: true,
+            uid: user && user.uid ? user.uid : ''
+          });
+        }
+      });
+
+      onValue(ref(db, 'public_site'), (snapshot) => {
+        const val = snapshot.val();
+        if (window.__VIJENDRA_BRIDGE__) {
+          window.__VIJENDRA_BRIDGE__.onStatus({ ready: true, readError: false });
+          if (val) window.__VIJENDRA_BRIDGE__.onRemoteData(val);
+        }
+      }, () => {
+        if (window.__VIJENDRA_BRIDGE__) {
+          window.__VIJENDRA_BRIDGE__.onStatus({ ready: true, readError: true });
+        }
+      });
     </script>
   </body>
 </html>

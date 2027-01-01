@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "public_site": {
+      ".read": true,
+      "ownerUid": {
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid)"
+      },
+      "profile": {
+        ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+      },
+      "education": {
+        ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+      },
+      "business": {
+        ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+      },
+      "contact": {
+        ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+      },
+      "projects": {
+        ".write": "auth != null && (!root.child('public_site/ownerUid').exists() || root.child('public_site/ownerUid').val() === auth.uid)"
+      },
+      "photoPosts": {
+        "$postId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('postedByUid').val() === auth.uid) || data.child('postedByUid').val() === auth.uid || root.child('public_site/ownerUid').val() === auth.uid)"
+        }
+      }
+    }
+  }
+}
